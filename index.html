@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arduino R3 Lab Companion</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --surface-alt: #eef2f7;
+      --ink: #172033;
+      --muted: #52607a;
+      --border: #d7dfeb;
+      --primary: #00878f;
+      --primary-ink: #ffffff;
+      --accent: #f59e0b;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --red-led: #ef4444;
+      --yellow-led: #eab308;
+      --green-led: #22c55e;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 10px 28px rgba(23, 32, 51, 0.07);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px 16px 56px;
+    }
+
+    /* Header */
+    .hero {
+      background: linear-gradient(135deg, #0f766e 0%, #00878f 55%, #0284c7 100%);
+      color: #fff;
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      margin-bottom: 8px;
+    }
+
+    .hero h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.5rem, 3.2vw, 2.2rem);
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      margin: 0;
+      color: rgba(255, 255, 255, 0.92);
+      font-size: 0.98rem;
+      max-width: 62ch;
+    }
+
+    .progress-card {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      min-width: 230px;
+      flex: 0 0 auto;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .progress-track {
+      height: 12px;
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #fde047;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      gap: 10px;
+      margin: 18px 0;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: thin;
+    }
+
+    .tab-btn {
+      flex: 1 0 auto;
+      min-height: 52px;
+      padding: 12px 18px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: var(--radius-md);
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .tab-btn:active {
+      transform: scale(0.98);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-ink);
+      box-shadow: 0 6px 16px rgba(0, 135, 143, 0.24);
+    }
+
+    .tab-check {
+      font-size: 0.85rem;
+      background: rgba(22, 163, 74, 0.15);
+      color: var(--success);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .tab-btn.active .tab-check {
+      background: rgba(255, 255, 255, 0.25);
+      color: #fff;
+    }
+
+    /* Panels */
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.35rem;
+      letter-spacing: -0.01em;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-alt);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    /* Checklist Grid */
+    .checklist-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .part-item {
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .part-item.checked {
+      border-color: var(--success);
+      background: #f0fdf4;
+    }
+
+    .part-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      min-height: 44px;
+    }
+
+    .part-top input[type="checkbox"] {
+      width: 24px;
+      height: 24px;
+      accent-color: var(--success);
+      cursor: pointer;
+      flex: 0 0 auto;
+    }
+
+    .part-name {
+      font-weight: 800;
+      font-size: 1rem;
+    }
+
+    .part-tip {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    /* Experiment Layout */
+    .exp-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 860px) {
+      .exp-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .step-list {
+      margin: 0;
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .step-list li {
+      font-size: 0.98rem;
+    }
+
+    .callout {
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-top: 14px;
+      border-left: 5px solid var(--accent);
+      background: #fffbeb;
+      font-size: 0.92rem;
+    }
+
+    .callout.danger {
+      border-left-color: var(--danger);
+      background: #fef2f2;
+    }
+
+    .callout.info {
+      border-left-color: var(--primary);
+      background: #f0fdfa;
+    }
+
+    /* Simulator Box */
+    .sim-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .sim-title {
+      font-weight: 800;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .btn {
+      min-height: 48px;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      border: 2px solid transparent;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--ink);
+      border-color: var(--border);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .btn-success.done {
+      background: #14532d;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Traffic Light Sim */
+    .traffic-housing {
+      width: 96px;
+      margin: 0 auto;
+      background: #1e293b;
+      border-radius: 22px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.6);
+    }
+
+    .bulb {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      margin: 0 auto;
+      background: #334155;
+      transition: all 0.2s ease;
+    }
+
+    .bulb.red.on { background: var(--red-led); box-shadow: 0 0 24px var(--red-led); }
+    .bulb.yellow.on { background: var(--yellow-led); box-shadow: 0 0 24px var(--yellow-led); }
+    .bulb.green.on { background: var(--green-led); box-shadow: 0 0 24px var(--green-led); }
+
+    /* Sliders */
+    input[type="range"] {
+      width: 100%;
+      height: 36px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* Mood LED */
+    .mood-preview {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .mood-orb {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      border: 4px solid #cbd5e1;
+      flex: 0 0 auto;
+      transition: transform 0.15s ease;
+    }
+
+    /* Motor Spinner */
+    .motor-stage {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 140px;
+      background: #fff;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      position: relative;
+    }
+
+    .propeller {
+      width: 104px;
+      height: 104px;
+      border-radius: 50%;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .blade {
+      position: absolute;
+      width: 18px;
+      height: 48px;
+      background: #0284c7;
+      border-radius: 999px;
+      top: 4px;
+      transform-origin: 50% 48px;
+    }
+
+    .blade:nth-child(2) { transform: rotate(120deg); }
+    .blade:nth-child(3) { transform: rotate(240deg); }
+
+    .hub {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #0f172a;
+      z-index: 2;
+    }
+
+    /* Code Box */
+    .code-wrap {
+      position: relative;
+      margin-top: 14px;
+    }
+
+    pre {
+      margin: 0;
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      overflow-x: auto;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .copy-toast {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--success);
+      min-height: 20px;
+    }
+
+    /* SVG Diagram Container */
+    .diagram-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      margin-top: 12px;
+    }
+
+    .diagram-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .challenge-list {
+      margin: 8px 0 0;
+      padding-left: 18px;
+    }
+
+    .challenge-list li {
+      margin-bottom: 6px;
+    }
+
+    .footer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .safety-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    .safety-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      background: var(--surface-alt);
+    }
+
+    .safety-card h3 {
+      margin: 0 0 6px;
+      font-size: 1.05rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hero">
+      <div>
+        <div class="hero-badge">AGES 9–10 • NO MANUAL NEEDED</div>
+        <h1>Arduino R3 Lab Companion</h1>
+        <p>Interactive wiring diagrams, live simulators, copy-paste code, and progress tracking for your exact Uno R3 starter kit.</p>
+      </div>
+      <div class="progress-card">
+        <div class="progress-label">
+          <span>Experiments Done</span>
+          <span id="progressText">0 / 4</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+    </header>
+
+    <nav class="nav-tabs" role="tablist" aria-label="Lab Sections">
+      <button class="tab-btn active" data-tab="kit" role="tab">Kit Check</button>
+      <button class="tab-btn" data-tab="traffic" role="tab">1. Traffic Light <span class="tab-check" id="check-traffic" hidden>Done</span></button>
+      <button class="tab-btn" data-tab="synth" role="tab">2. Note Synth <span class="tab-check" id="check-synth" hidden>Done</span></button>
+      <button class="tab-btn" data-tab="mood" role="tab">3. Mood Dimmer <span class="tab-check" id="check-mood" hidden>Done</span></button>
+      <button class="tab-btn" data-tab="motor" role="tab">4. Motor Spinner <span class="tab-check" id="check-motor" hidden>Done</span></button>
+      <button class="tab-btn" data-tab="safety" role="tab">Safety & Help</button>
+    </nav>
+
+    <!-- KIT CHECKLIST -->
+    <section id="panel-kit" class="panel active" role="tabpanel">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Your Kit Inventory Checklist</h2>
+          <span class="pill" id="kitCountPill">0 / 7 parts checked</span>
+        </div>
+        <p style="margin-top:0;color:var(--muted);">Tap each part as you find it in the box. Use the quick tips to tell tricky parts apart.</p>
+        <div class="checklist-grid" id="checklistGrid"></div>
+        <div class="callout info">
+          <strong>Good to know about your 1 kΩ resistors:</strong> Standard kits often include 220 Ω resistors for LEDs, so 1 kΩ will make LEDs look a little dimmer—which is actually extra safe for beginners!
+        </div>
+      </div>
+    </section>
+
+    <!-- EXPERIMENT 1: TRAFFIC LIGHT -->
+    <section id="panel-traffic" class="panel" role="tabpanel">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">1. Traffic Light Sequencer</h2>
+          <span class="pill">Pins 11, 12, 13 • 3× 1 kΩ</span>
+        </div>
+        <div class="exp-grid">
+          <div>
+            <h3>Wiring Steps</h3>
+            <ol class="step-list">
+              <li>Place <strong>Red</strong>, <strong>Yellow</strong>, and <strong>Green</strong> LEDs in separate rows on the breadboard.</li>
+              <li>Connect each LED's <strong>short leg (cathode)</strong> to the breadboard <code>GND</code> rail (and connect that rail to Arduino <code>GND</code>).</li>
+              <li>Connect a <strong>1 kΩ resistor</strong> from each LED's <strong>long leg (anode)</strong> to Arduino pins <strong>11</strong> (Green), <strong>12</strong> (Yellow), and <strong>13</strong> (Red).</li>
+            </ol>
+            <div class="diagram-box" id="diagram-traffic"></div>
+            <h3 style="margin-top:16px;">Kid Challenges</h3>
+            <ul class="challenge-list">
+              <li>Make the yellow light blink 3 times before turning red.</li>
+              <li>Speed up the whole intersection for "rush hour."</li>
+            </ul>
+          </div>
+          <div class="sim-box">
+            <div class="sim-title">
+              <span>Live Traffic Simulator</span>
+              <span class="pill" id="trafficStateLabel">Stopped</span>
+            </div>
+            <div class="traffic-housing">
+              <div class="bulb red" id="bulbRed"></div>
+              <div class="bulb yellow" id="bulbYellow"></div>
+              <div class="bulb green" id="bulbGreen"></div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary" id="btnTrafficToggle">Start Cycle</button>
+              <button class="btn btn-secondary" id="btnTrafficStep">Step Once</button>
+            </div>
+          </div>
+        </div>
+        <div class="code-wrap">
+          <div class="card-header" style="margin-bottom:8px;">
+            <strong>Arduino Sketch</strong>
+            <div class="btn-row">
+              <span class="copy-toast" id="toast-traffic"></span>
+              <button class="btn btn-secondary" data-copy="code-traffic" data-toast="toast-traffic">Copy Code</button>
+            </div>
+          </div>
+          <pre id="code-traffic">// Traffic Light Sequencer (Green=11, Yellow=12, Red=13)
+const int GREEN_PIN = 11;
+const int YELLOW_PIN = 12;
+const int RED_PIN = 13;
+
+void setup() {
+  pinMode(GREEN_PIN, OUTPUT);
+  pinMode(YELLOW_PIN, OUTPUT);
+  pinMode(RED_PIN, OUTPUT);
+}
+
+void loop() {
+  // Green (Go)
+  digitalWrite(GREEN_PIN, HIGH);
+  delay(3000);
+  digitalWrite(GREEN_PIN, LOW);
+
+  // Yellow (Slow down)
+  digitalWrite(YELLOW_PIN, HIGH);
+  delay(1200);
+  digitalWrite(YELLOW_PIN, LOW);
+
+  // Red (Stop)
+  digitalWrite(RED_PIN, HIGH);
+  delay(3000);
+  digitalWrite(RED_PIN, LOW);
+}</pre>
+        </div>
+        <div class="footer-actions">
+          <button class="btn btn-success" data-done="traffic">Mark Experiment Done</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXPERIMENT 2: DIAL-A-NOTE SYNTH -->
+    <section id="panel-synth" class="panel" role="tabpanel">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">2. Dial-a-Note Synth</h2>
+          <span class="pill">Potentiometer A0 • Speaker Pin 8</span>
+        </div>
+        <div class="exp-grid">
+          <div>
+            <h3>Wiring Steps</h3>
+            <ol class="step-list">
+              <li>Plug the <strong>potentiometer</strong> into the breadboard: outer legs to <code>5V</code> and <code>GND</code>, middle leg to <code>A0</code>.</li>
+              <li>Connect the <strong>passive speaker</strong> between Arduino pin <strong>8</strong> and <code>GND</code>.</li>
+              <li>Upload the sketch and turn the knob to sweep musical notes.</li>
+            </ol>
+            <div class="diagram-box" id="diagram-synth"></div>
+            <h3 style="margin-top:16px;">Kid Challenges</h3>
+            <ul class="challenge-list">
+              <li>Change the <code>map()</code> range to <code>120, 1200</code> for a sci-fi laser sound.</li>
+              <li>Try playing a 3-note melody using <code>tone()</code> and <code>delay()</code>.</li>
+            </ul>
+          </div>
+          <div class="sim-box">
+            <div class="sim-title">
+              <span>Web Audio Synth Preview</span>
+              <span class="pill" id="synthFreqLabel">440 Hz</span>
+            </div>
+            <label for="synthSlider"><strong>Turn the Dial (A0):</strong></label>
+            <input type="range" id="synthSlider" min="110" max="880" value="440" />
+            <div class="btn-row">
+              <button class="btn btn-primary" id="btnSynthPlay">Hold Note</button>
+              <button class="btn btn-secondary" id="btnSynthSweep">Laser Sweep</button>
+            </div>
+          </div>
+        </div>
+        <div class="code-wrap">
+          <div class="card-header" style="margin-bottom:8px;">
+            <strong>Arduino Sketch</strong>
+            <div class="btn-row">
+              <span class="copy-toast" id="toast-synth"></span>
+              <button class="btn btn-secondary" data-copy="code-synth" data-toast="toast-synth">Copy Code</button>
+            </div>
+          </div>
+          <pre id="code-synth">// Dial-a-Note Synth (Potentiometer=A0, Passive Speaker=8)
+const int POT_PIN = A0;
+const int SPEAKER_PIN = 8;
+
+void setup() {
+  pinMode(SPEAKER_PIN, OUTPUT);
+}
+
+void loop() {
+  int reading = analogRead(POT_PIN); // 0 to 1023
+  int freq = map(reading, 0, 1023, 110, 880);
+  tone(SPEAKER_PIN, freq);
+  delay(40);
+}</pre>
+        </div>
+        <div class="footer-actions">
+          <button class="btn btn-success" data-done="synth">Mark Experiment Done</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXPERIMENT 3: MOOD DIMMER -->
+    <section id="panel-mood" class="panel" role="tabpanel">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">3. Dimmer / Mood Bar</h2>
+          <span class="pill">Potentiometer A0 • LED Pin 9 (PWM)</span>
+        </div>
+        <div class="exp-grid">
+          <div>
+            <h3>Wiring Steps</h3>
+            <ol class="step-list">
+              <li>Keep the <strong>potentiometer</strong> wired to <code>5V</code>, <code>GND</code>, and <code>A0</code>.</li>
+              <li>Wire 1 LED's <strong>short leg</strong> to <code>GND</code>, and its <strong>long leg</strong> through a <strong>1 kΩ resistor</strong> to PWM pin <strong>9</strong>.</li>
+              <li>Turn the dial to fade brightness from 0 to 255.</li>
+            </ol>
+            <div class="diagram-box" id="diagram-mood"></div>
+            <h3 style="margin-top:16px;">Kid Challenges</h3>
+            <ul class="challenge-list">
+              <li>Add a green LED on pin 10 that lights up only when brightness is above 200.</li>
+              <li>Reverse the fade direction using <code>255 - brightness</code>.</li>
+            </ul>
+          </div>
+          <div class="sim-box">
+            <div class="sim-title">
+              <span>Brightness Simulator</span>
+              <span class="pill" id="moodDutyLabel">PWM: 128 / 255</span>
+            </div>
+            <div class="mood-preview">
+              <div class="mood-orb" id="moodOrb"></div>
+              <div>
+                <div style="font-weight:800;" id="moodPercent">50% Bright</div>
+                <div style="color:var(--muted);font-size:0.9rem;">Simulates <code>analogWrite(9, val)</code></div>
+              </div>
+            </div>
+            <label for="moodSlider"><strong>Knob Position:</strong></label>
+            <input type="range" id="moodSlider" min="0" max="255" value="128" />
+          </div>
+        </div>
+        <div class="code-wrap">
+          <div class="card-header" style="margin-bottom:8px;">
+            <strong>Arduino Sketch</strong>
+            <div class="btn-row">
+              <span class="copy-toast" id="toast-mood"></span>
+              <button class="btn btn-secondary" data-copy="code-mood" data-toast="toast-mood">Copy Code</button>
+            </div>
+          </div>
+          <pre id="code-mood">// Dimmer / Mood Bar (Potentiometer=A0, PWM LED=9)
+const int POT_PIN = A0;
+const int LED_PIN = 9; // ~ pin supports PWM
+
+void setup() {
+  pinMode(LED_PIN, OUTPUT);
+}
+
+void loop() {
+  int reading = analogRead(POT_PIN);
+  int brightness = map(reading, 0, 1023, 0, 255);
+  analogWrite(LED_PIN, brightness);
+  delay(20);
+}</pre>
+        </div>
+        <div class="footer-actions">
+          <button class="btn btn-success" data-done="mood">Mark Experiment Done</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXPERIMENT 4: SAFE MOTOR SPINNER -->
+    <section id="panel-motor" class="panel" role="tabpanel">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">4. Safe Motor Spinner</h2>
+          <span class="pill">MOSFET Pin 5 (PWM) • Common GND</span>
+        </div>
+        <div class="exp-grid">
+          <div>
+            <h3>Wiring Steps</h3>
+            <ol class="step-list">
+              <li>Check your MOSFET's part number on its flat face to confirm <strong>Gate (G)</strong>, <strong>Drain (D)</strong>, and <strong>Source (S)</strong>.</li>
+              <li>Connect <strong>Gate</strong> through a 1 kΩ resistor to Arduino pin <strong>5</strong>.</li>
+              <li>Connect <strong>Source</strong> to <code>GND</code>, and wire the <strong>DC motor</strong> between external/battery <code>+</code> and <strong>Drain</strong>.</li>
+              <li><strong>Common GND:</strong> Tie the battery negative terminal to Arduino <code>GND</code>.</li>
+            </ol>
+            <div class="callout danger">
+              <strong>Safety Callout:</strong> Never power a hungry motor straight from a laptop USB port if it causes disconnects. Always share a <strong>common GND</strong> between your battery pack and Arduino.
+            </div>
+            <div class="diagram-box" id="diagram-motor"></div>
+            <h3 style="margin-top:16px;">Kid Challenges</h3>
+            <ul class="challenge-list">
+              <li>Add a "spin-up" ramp in code that starts at 100 and climbs to 255.</li>
+              <li>Tape a small paper flag onto the shaft (keep fingers clear!).</li>
+            </ul>
+          </div>
+          <div class="sim-box">
+            <div class="sim-title">
+              <span>Motor Speed Simulator</span>
+              <span class="pill" id="motorRpmLabel">Speed: 60%</span>
+            </div>
+            <div class="motor-stage">
+              <div class="propeller" id="propeller">
+                <div class="blade"></div>
+                <div class="blade"></div>
+                <div class="blade"></div>
+                <div class="hub"></div>
+              </div>
+            </div>
+            <label for="motorSlider"><strong>Throttle (Pin 5 PWM):</strong></label>
+            <input type="range" id="motorSlider" min="0" max="255" value="150" />
+            <div class="btn-row">
+              <button class="btn btn-secondary" id="btnMotorStop">Stop (0)</button>
+              <button class="btn btn-primary" id="btnMotorMax">Boost (255)</button>
+            </div>
+          </div>
+        </div>
+        <div class="code-wrap">
+          <div class="card-header" style="margin-bottom:8px;">
+            <strong>Arduino Sketch</strong>
+            <div class="btn-row">
+              <span class="copy-toast" id="toast-motor"></span>
+              <button class="btn btn-secondary" data-copy="code-motor" data-toast="toast-motor">Copy Code</button>
+            </div>
+          </div>
+          <pre id="code-motor">// Safe Motor Spinner (MOSFET Gate=5, Common GND required)
+const int MOTOR_PIN = 5;
+
+void setup() {
+  pinMode(MOTOR_PIN, OUTPUT);
+}
+
+void loop() {
+  // Gentle spin-up
+  for (int speed = 80; speed <= 255; speed += 15) {
+    analogWrite(MOTOR_PIN, speed);
+    delay(120);
+  }
+  delay(1500);
+  analogWrite(MOTOR_PIN, 0);
+  delay(1200);
+}</pre>
+        </div>
+        <div class="footer-actions">
+          <button class="btn btn-success" data-done="motor">Mark Experiment Done</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SAFETY & TROUBLESHOOTING -->
+    <section id="panel-safety" class="panel" role="tabpanel">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Safety & Troubleshooting Guide</h2>
+          <span class="pill">Adult + Kid Checklist</span>
+        </div>
+        <div class="safety-grid">
+          <div class="safety-card">
+            <h3>1. Unplug Before Rewiring</h3>
+            <p class="part-tip">Pull the USB cable before moving wires on the breadboard so loose jumpers can't zap a pin.</p>
+          </div>
+          <div class="safety-card">
+            <h3>2. No "Dead Shorts"</h3>
+            <p class="part-tip">Never connect <code>5V</code> straight to <code>GND</code> with a single wire—it can overheat your USB port or board.</p>
+          </div>
+          <div class="safety-card">
+            <h3>3. 1 kΩ Resistor Note</h3>
+            <p class="part-tip">Your 1 kΩ resistors are safe for LEDs; they just make them dimmer than 220 Ω resistors would.</p>
+          </div>
+          <div class="safety-card">
+            <h3>4. MOSFET Pinout Check</h3>
+            <p class="part-tip">Read the tiny text on the flat face of the MOSFET and verify Gate, Drain, and Source before powering the motor.</p>
+          </div>
+        </div>
+        <div class="footer-actions">
+          <button class="btn btn-secondary" id="btnResetProgress">Reset Saved Progress</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "arduino_r3_lab_state_v1";
+      const EXP_IDS = ["traffic", "synth", "mood", "motor"];
+
+      const KIT_PARTS = [
+        { id: "uno", name: "Arduino Uno R3 + USB Cable", tip: "The microcontroller brain; long leg = digital pins, short = analog/power." },
+        { id: "resistors", name: "10× 1 kΩ Resistors", tip: "Tan/beige cylinders with color bands; protect LEDs and MOSFET gates." },
+        { id: "leds", name: "15× LEDs (Red, Yellow, Green)", tip: "Longer leg = + (anode), shorter leg = - (cathode to GND)." },
+        { id: "motor", name: "1× DC Motor", tip: "Spinning shaft; use with the MOSFET, not directly on a pin." },
+        { id: "pot", name: "1× Potentiometer", tip: "3-leg knob; outer legs power it, middle leg sends analog signal." },
+        { id: "mosfet", name: "1× MOSFET", tip: "3-leg black transistor switch; check part code for G/D/S order." },
+        { id: "speaker", name: "1× Passive Speaker", tip: "Makes beeps, tones, and sweeps with tone()." }
+      ];
+
+      const defaultState = {
+        kit: {},
+        done: {}
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return structuredClone(defaultState);
+          const parsed = JSON.parse(raw);
+          return {
+            kit: parsed.kit || {},
+            done: parsed.done || {}
+          };
+        } catch (err) {
+          return structuredClone(defaultState);
+        }
+      }
+
+      let state = loadState();
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          // Ignore storage quota/privacy errors
+        }
+      }
+
+      // Tabs
+      const tabButtons = document.querySelectorAll(".tab-btn");
+      const panels = document.querySelectorAll(".panel");
+      tabButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = btn.dataset.tab;
+          tabButtons.forEach((b) => b.classList.toggle("active", b === btn));
+          panels.forEach((p) => p.classList.toggle("active", p.id === "panel-" + target));
+        });
+      });
+
+      // Kit Checklist
+      const checklistGrid = document.getElementById("checklistGrid");
+      function renderChecklist() {
+        checklistGrid.innerHTML = "";
+        let checkedCount = 0;
+        KIT_PARTS.forEach((part) => {
+          const isChecked = Boolean(state.kit[part.id]);
+          if (isChecked) checkedCount++;
+
+          const card = document.createElement("div");
+          card.className = "part-item" + (isChecked ? " checked" : "");
+
+          const label = document.createElement("label");
+          label.className = "part-top";
+
+          const cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.checked = isChecked;
+          cb.addEventListener("change", () => {
+            state.kit[part.id] = cb.checked;
+            saveState();
+            renderChecklist();
+          });
+
+          const title = document.createElement("span");
+          title.className = "part-name";
+          title.textContent = part.name;
+
+          const tip = document.createElement("p");
+          tip.className = "part-tip";
+          tip.textContent = part.tip;
+
+          label.append(cb, title);
+          card.append(label, tip);
+          checklistGrid.appendChild(card);
+        });
+        document.getElementById("kitCountPill").textContent = `${checkedCount} / ${KIT_PARTS.length} parts checked`;
+      }
+
+      // Progress & Done Buttons
+      function updateProgressUI() {
+        const doneCount = EXP_IDS.filter((id) => Boolean(state.done[id])).length;
+        document.getElementById("progressText").textContent = `${doneCount} / ${EXP_IDS.length}`;
+        document.getElementById("progressFill").style.width = `${(doneCount / EXP_IDS.length) * 100}%`;
+
+        EXP_IDS.forEach((id) => {
+          const badge = document.getElementById("check-" + id);
+          if (badge) badge.hidden = !state.done[id];
+
+          const btn = document.querySelector(`[data-done="${id}"]`);
+          if (btn) {
+            btn.classList.toggle("done", Boolean(state.done[id]));
+            btn.textContent = state.done[id] ? "Completed ✓ (Click to Undo)" : "Mark Experiment Done";
+          }
+        });
+      }
+
+      document.querySelectorAll("[data-done]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.done;
+          state.done[id] = !state.done[id];
+          saveState();
+          updateProgressUI();
+        });
+      });
+
+      document.getElementById("btnResetProgress").addEventListener("click", () => {
+        state = structuredClone(defaultState);
+        saveState();
+        renderChecklist();
+        updateProgressUI();
+      });
+
+      // Copy Code
+      document.querySelectorAll("[data-copy]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const codeEl = document.getElementById(btn.dataset.copy);
+          const toastEl = document.getElementById(btn.dataset.toast);
+          if (!codeEl) return;
+          const text = codeEl.textContent;
+
+          const showCopied = () => {
+            if (toastEl) {
+              toastEl.textContent = "Copied to clipboard!";
+              setTimeout(() => { toastEl.textContent = ""; }, 2000);
+            }
+          };
+
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(showCopied).catch(() => fallbackCopy(text, showCopied));
+          } else {
+            fallbackCopy(text, showCopied);
+          }
+        });
+      });
+
+      function fallbackCopy(text, cb) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(ta);
+        cb();
+      }
+
+      // SVG Wiring Diagrams
+      function renderDiagrams() {
+        document.getElementById("diagram-traffic").innerHTML = `
+          <svg viewBox="0 0 520 150" role="img" aria-label="Traffic light wiring diagram">
+            <rect x="12" y="18" width="130" height="114" rx="10" fill="#00878f"/>
+            <text x="26" y="45" fill="#fff" font-weight="bold" font-size="13">Arduino R3</text>
+            <text x="26" y="72" fill="#e2e8f0" font-size="12">Pin 13 (Red)</text>
+            <text x="26" y="94" fill="#e2e8f0" font-size="12">Pin 12 (Yel)</text>
+            <text x="26" y="116" fill="#e2e8f0" font-size="12">Pin 11 (Grn)</text>
+            <line x1="142" y1="68" x2="290" y2="38" stroke="#ef4444" stroke-width="4"/>
+            <line x1="142" y1="90" x2="290" y2="75" stroke="#eab308" stroke-width="4"/>
+            <line x1="142" y1="112" x2="290" y2="112" stroke="#22c55e" stroke-width="4"/>
+            <rect x="290" y="28" width="54" height="18" rx="4" fill="#fde68a" stroke="#b45309"/>
+            <rect x="290" y="65" width="54" height="18" rx="4" fill="#fde68a" stroke="#b45309"/>
+            <rect x="290" y="102" width="54" height="18" rx="4" fill="#fde68a" stroke="#b45309"/>
+            <circle cx="385" cy="37" r="11" fill="#ef4444"/>
+            <circle cx="385" cy="74" r="11" fill="#eab308"/>
+            <circle cx="385" cy="111" r="11" fill="#22c55e"/>
+            <line x1="396" y1="37" x2="475" y2="111" stroke="#334155" stroke-width="3"/>
+            <line x1="396" y1="74" x2="475" y2="111" stroke="#334155" stroke-width="3"/>
+            <line x1="396" y1="111" x2="475" y2="111" stroke="#334155" stroke-width="3"/>
+            <text x="455" y="136" fill="#0f172a" font-weight="bold" font-size="12">GND</text>
+          </svg>`;
+
+        document.getElementById("diagram-synth").innerHTML = `
+          <svg viewBox="0 0 520 140" role="img" aria-label="Synth wiring diagram">
+            <rect x="12" y="18" width="130" height="104" rx="10" fill="#00878f"/>
+            <text x="26" y="46" fill="#fff" font-weight="bold" font-size="13">Arduino R3</text>
+            <text x="26" y="74" fill="#e2e8f0" font-size="12">A0 → Pot Mid</text>
+            <text x="26" y="98" fill="#e2e8f0" font-size="12">Pin 8 → Speaker</text>
+            <circle cx="280" cy="52" r="22" fill="#e2e8f0" stroke="#334155" stroke-width="3"/>
+            <text x="255" y="96" fill="#0f172a" font-size="12" font-weight="bold">Potentiometer</text>
+            <line x1="142" y1="70" x2="258" y2="52" stroke="#0284c7" stroke-width="4"/>
+            <rect x="405" y="64" width="76" height="44" rx="10" fill="#1e293b"/>
+            <text x="418" y="91" fill="#fff" font-size="12" font-weight="bold">Speaker</text>
+            <line x1="142" y1="94" x2="405" y2="86" stroke="#f59e0b" stroke-width="4"/>
+          </svg>`;
+
+        document.getElementById("diagram-mood").innerHTML = `
+          <svg viewBox="0 0 520 130" role="img" aria-label="Mood dimmer wiring diagram">
+            <rect x="12" y="16" width="130" height="98" rx="10" fill="#00878f"/>
+            <text x="26" y="44" fill="#fff" font-weight="bold" font-size="13">Arduino R3</text>
+            <text x="26" y="72" fill="#e2e8f0" font-size="12">A0 → Pot Mid</text>
+            <text x="26" y="96" fill="#e2e8f0" font-size="12">Pin 9 ~ → LED</text>
+            <circle cx="255" cy="58" r="20" fill="#e2e8f0" stroke="#334155" stroke-width="3"/>
+            <line x1="142" y1="68" x2="235" y2="58" stroke="#0284c7" stroke-width="4"/>
+            <rect x="330" y="76" width="54" height="18" rx="4" fill="#fde68a" stroke="#b45309"/>
+            <circle cx="430" cy="85" r="14" fill="#22c55e"/>
+            <line x1="142" y1="92" x2="330" y2="85" stroke="#16a34a" stroke-width="4"/>
+            <line x1="384" y1="85" x2="416" y2="85" stroke="#16a34a" stroke-width="4"/>
+          </svg>`;
+
+        document.getElementById("diagram-motor").innerHTML = `
+          <svg viewBox="0 0 520 140" role="img" aria-label="MOSFET motor wiring diagram">
+            <rect x="12" y="18" width="130" height="104" rx="10" fill="#00878f"/>
+            <text x="26" y="46" fill="#fff" font-weight="bold" font-size="13">Arduino R3</text>
+            <text x="26" y="74" fill="#e2e8f0" font-size="12">Pin 5 ~ → Gate</text>
+            <text x="26" y="98" fill="#e2e8f0" font-size="12">GND (Common)</text>
+            <rect x="235" y="42" width="76" height="56" rx="8" fill="#1e293b"/>
+            <text x="247" y="75" fill="#fff" font-size="12" font-weight="bold">MOSFET</text>
+            <line x1="142" y1="70" x2="235" y2="70" stroke="#f59e0b" stroke-width="4"/>
+            <circle cx="425" cy="70" r="28" fill="#e2e8f0" stroke="#0284c7" stroke-width="4"/>
+            <text x="404" y="75" fill="#0f172a" font-size="12" font-weight="bold">Motor</text>
+            <line x1="311" y1="70" x2="397" y2="70" stroke="#0284c7" stroke-width="4"/>
+            <line x1="142" y1="95" x2="273" y2="98" stroke="#334155" stroke-width="3"/>
+          </svg>`;
+      }
+
+      // Sim 1: Traffic Light
+      const bulbs = [
+        { el: document.getElementById("bulbGreen"), label: "Green (Go)", ms: 1400 },
+        { el: document.getElementById("bulbYellow"), label: "Yellow (Caution)", ms: 700 },
+        { el: document.getElementById("bulbRed"), label: "Red (Stop)", ms: 1400 }
+      ];
+      let trafficIdx = 0;
+      let trafficTimer = null;
+
+      function setTrafficBulb(idx) {
+        bulbs.forEach((b, i) => b.el.classList.toggle("on", i === idx));
+        document.getElementById("trafficStateLabel").textContent = bulbs[idx].label;
+      }
+
+      function stepTraffic() {
+        setTrafficBulb(trafficIdx);
+        trafficIdx = (trafficIdx + 1) % bulbs.length;
+      }
+
+      document.getElementById("btnTrafficStep").addEventListener("click", () => {
+        clearTimeout(trafficTimer);
+        trafficTimer = null;
+        document.getElementById("btnTrafficToggle").textContent = "Start Cycle";
+        stepTraffic();
+      });
+
+      document.getElementById("btnTrafficToggle").addEventListener("click", (e) => {
+        if (trafficTimer) {
+          clearTimeout(trafficTimer);
+          trafficTimer = null;
+          e.target.textContent = "Start Cycle";
+          document.getElementById("trafficStateLabel").textContent = "Paused";
+        } else {
+          e.target.textContent = "Stop Cycle";
+          const run = () => {
+            const current = trafficIdx;
+            setTrafficBulb(current);
+            trafficIdx = (trafficIdx + 1) % bulbs.length;
+            trafficTimer = setTimeout(run, bulbs[current].ms);
+          };
+          run();
+        }
+      });
+
+      // Sim 2: Web Audio Synth
+      const synthSlider = document.getElementById("synthSlider");
+      const synthFreqLabel = document.getElementById("synthFreqLabel");
+      let audioCtx = null;
+      let osc = null;
+      let gainNode = null;
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContext) return null;
+          audioCtx = new AudioContext();
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        return audioCtx;
+      }
+
+      function startNote(freq) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        stopNote();
+        osc = ctx.createOscillator();
+        gainNode = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.value = freq;
+        gainNode.gain.value = 0.14;
+        osc.connect(gainNode);
+        gainNode.connect(ctx.destination);
+        osc.start();
+      }
+
+      function stopNote() {
+        if (osc) {
+          try { osc.stop(); osc.disconnect(); } catch (e) {}
+          osc = null;
+        }
+      }
+
+      synthSlider.addEventListener("input", () => {
+        const freq = Number(synthSlider.value);
+        synthFreqLabel.textContent = `${freq} Hz`;
+        if (osc && audioCtx) osc.frequency.setTargetAtTime(freq, audioCtx.currentTime, 0.02);
+      });
+
+      const btnSynthPlay = document.getElementById("btnSynthPlay");
+      let holdingNote = false;
+      btnSynthPlay.addEventListener("click", () => {
+        holdingNote = !holdingNote;
+        if (holdingNote) {
+          startNote(Number(synthSlider.value));
+          btnSynthPlay.textContent = "Release Note";
+        } else {
+          stopNote();
+          btnSynthPlay.textContent = "Hold Note";
+        }
+      });
+
+      document.getElementById("btnSynthSweep").addEventListener("click", () => {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        holdingNote = false;
+        btnSynthPlay.textContent = "Hold Note";
+        stopNote();
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = "sawtooth";
+        o.frequency.setValueAtTime(180, ctx.currentTime);
+        o.frequency.exponentialRampToValueAtTime(920, ctx.currentTime + 0.45);
+        g.gain.setValueAtTime(0.12, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+        o.connect(g);
+        g.connect(ctx.destination);
+        o.start();
+        o.stop(ctx.currentTime + 0.52);
+      });
+
+      // Sim 3: Mood Dimmer
+      const moodSlider = document.getElementById("moodSlider");
+      const moodOrb = document.getElementById("moodOrb");
+      const moodDutyLabel = document.getElementById("moodDutyLabel");
+      const moodPercent = document.getElementById("moodPercent");
+
+      function updateMood() {
+        const val = Number(moodSlider.value);
+        const alpha = (val / 255).toFixed(2);
+        const pct = Math.round((val / 255) * 100);
+        moodDutyLabel.textContent = `PWM: ${val} / 255`;
+        moodPercent.textContent = `${pct}% Bright`;
+        moodOrb.style.background = `rgba(34, 197, 94, ${alpha})`;
+        moodOrb.style.boxShadow = val > 10 ? `0 0 ${Math.round(val / 7)}px rgba(34, 197, 94, ${alpha})` : "none";
+      }
+      moodSlider.addEventListener("input", updateMood);
+
+      // Sim 4: Motor Spinner
+      const motorSlider = document.getElementById("motorSlider");
+      const motorRpmLabel = document.getElementById("motorRpmLabel");
+      const propeller = document.getElementById("propeller");
+      let angle = 0;
+      let lastTime = performance.now();
+
+      function updateMotorLabel() {
+        const val = Number(motorSlider.value);
+        const pct = Math.round((val / 255) * 100);
+        motorRpmLabel.textContent = `Speed: ${pct}%`;
+      }
+
+      motorSlider.addEventListener("input", updateMotorLabel);
+      document.getElementById("btnMotorStop").addEventListener("click", () => {
+        motorSlider.value = 0;
+        updateMotorLabel();
+      });
+      document.getElementById("btnMotorMax").addEventListener("click", () => {
+        motorSlider.value = 255;
+        updateMotorLabel();
+      });
+
+      function spinLoop(now) {
+        const dt = (now - lastTime) / 1000;
+        lastTime = now;
+        const speedVal = Number(motorSlider.value);
+        if (speedVal > 0) {
+          const degPerSec = (speedVal / 255) * 900;
+          angle = (angle + degPerSec * dt) % 360;
+          propeller.style.transform = `rotate(${angle}deg)`;
+        }
+        requestAnimationFrame(spinLoop);
+      }
+
+      // Init
+      renderChecklist();
+      renderDiagrams();
+      updateProgressUI();
+      updateMood();
+      updateMotorLabel();
+      requestAnimationFrame(spinLoop);
+    })();
+  </script>
+</body>
+</html>
