@@ -1,66 +1,16 @@
 const STORAGE_KEY = "arduino_isole_progress_v1";
 
 const COMPONENT_MEDIA = {
-  arduino: {
-    icon: "🤖",
-    name: "Arduino R3",
-    img: "./assets/Arduino.png",
-    desc: "5V, GND, pin digitali, PWM (~) e A0–A5."
-  },
-  breadboard: {
-    icon: "🧱",
-    name: "Breadboard",
-    img: "./assets/Breadboard.png",
-    desc: "Binari + e - ai bordi; colonne da 5 al centro."
-  },
-  led: {
-    icon: "💡",
-    name: "LED (15x)",
-    img: "./assets/LED.png",
-    desc: "Gamba lunga = + (5V/Pin), corta = GND."
-  },
-  resistor: {
-    icon: "🛡️",
-    name: "Resistenza 1kΩ",
-    img: "./assets/Resistor.png",
-    desc: "Freno per la corrente: protegge i LED."
-  },
-  potentiometer: {
-    icon: "🎛️",
-    name: "Manopola",
-    img: "./assets/Potentiometer.png",
-    desc: "3 piedini: esterni a 5V/GND, centro su A0."
-  },
-  speaker: {
-    icon: "🔊",
-    name: "Speaker passivo",
-    img: null,
-    desc: "Fa note e bip con tone() su pin 6/8."
-  },
-  mosfet: {
-    icon: "🔌",
-    name: "MOSFET",
-    img: "./assets/MOSFET.png",
-    desc: "Interruttore potente per il motore."
-  },
-  "dc-motor": {
-    icon: "⚙️",
-    name: "Motore DC",
-    img: "./assets/DC_motor.png",
-    desc: "Gira! Va pilotato col MOSFET."
-  },
-  wires: {
-    icon: "🧵",
-    name: "Cavetti",
-    img: null,
-    desc: "Rosso = +, nero = GND, altri colori = segnali."
-  },
-  "usb-cable": {
-    icon: "🔌",
-    name: "Cavo USB dati",
-    img: null,
-    desc: "Collega Arduino al computer per caricare il codice."
-  }
+  arduino: { icon: "🤖", name: "Arduino R3", img: "./assets/Arduino.png", group: "base" },
+  breadboard: { icon: "🧱", name: "Breadboard", img: "./assets/Breadboard.png", group: "base" },
+  led: { icon: "💡", name: "LED (15x)", img: "./assets/LED.png", group: "io" },
+  resistor: { icon: "🛡️", name: "Resistenza 1kΩ", img: "./assets/Resistor.png", group: "io" },
+  potentiometer: { icon: "🎛️", name: "Manopola", img: "./assets/Potentiometer.png", group: "io" },
+  speaker: { icon: "🔊", name: "Speaker passivo", img: "./assets/speaker.png", group: "io" },
+  mosfet: { icon: "🔌", name: "MOSFET", img: "./assets/MOSFET.png", group: "power" },
+  "dc-motor": { icon: "⚙️", name: "Motore DC", img: "./assets/DC_motor.png", group: "power" },
+  wires: { icon: "🧵", name: "Cavetti", img: "./assets/jumpers.png", group: "power" },
+  "usb-cable": { icon: "🔌", name: "Cavo USB dati", img: "./assets/USB_cable.png", group: "base" }
 };
 
 const WORLD_BUTTONS = {
@@ -76,55 +26,34 @@ let WORLDS = [];
 
 const loadState = () => {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
-      done: {},
-      checkPassed: {}
-    };
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { done: {}, checkPassed: {} };
   } catch {
     return { done: {}, checkPassed: {} };
   }
 };
 
 let state = loadState();
-let currentRoute = {
-  view: "welcome",
-  worldId: "m0",
-  levelId: "L0-1"
-};
-
+let currentRoute = { view: "welcome", worldId: "m0", levelId: "L0-1" };
 const saveState = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 
 function normalizeCurriculum(data) {
-  const islands = (data.islands || []).map(isl => ({
+  return (data.islands || []).map(isl => ({
     id: isl.worldKey || isl.id,
-    islandId: isl.id,
     name: isl.name,
     image: isl.image || null,
     note: isl.note || isl.summary || "",
-    badge: isl.badge || null,
     levels: (isl.lessons || []).map(lsn => ({
       id: lsn.id,
-      legacyId: lsn.legacyId || lsn.id,
       title: lsn.title,
       durationMinutes: lsn.durationMinutes || null,
       mode: lsn.mode || (lsn.hasCode ? "full" : "guided"),
-      concept: lsn.concept || "",
       components: lsn.components || [],
-      animation: lsn.animation || null,
-      goldenRule: lsn.build?.goldenRule || "",
-      steps: lsn.build?.steps || [],
-      expectedResult: lsn.test?.expectedResult || "",
-      challenge: lsn.challenge || "",
-      troubleshooting: lsn.troubleshooting || [],
-      diagram: lsn.diagram || "",
-      code: lsn.code ? lsn.code.snippet : null,
+      activity: lsn.activity || { title: "", instruction: "", animation: null },
       check: lsn.check || null,
       extras: lsn.extras || [],
-      blankPrompt: lsn.blankPrompt || "",
-      accepted: lsn.accepted || []
+      code: lsn.code ? lsn.code.snippet : null
     }))
   }));
-  return islands;
 }
 
 function findWorld(worldId) {
@@ -133,7 +62,7 @@ function findWorld(worldId) {
 
 function findLevel(levelId) {
   for (const w of WORLDS) {
-    const lvl = w.levels.find(l => l.id === levelId || l.legacyId === levelId);
+    const lvl = w.levels.find(l => l.id === levelId);
     if (lvl) return { world: w, level: lvl };
   }
   const w = WORLDS[0];
@@ -153,7 +82,6 @@ function navigate(route, pushHash = true) {
     else if (currentRoute.view === "world") location.hash = `#world/${currentRoute.worldId}`;
     else if (currentRoute.view === "activity") location.hash = `#activity/${currentRoute.levelId}`;
   }
-
   document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
   document.getElementById(`view-${currentRoute.view}`).classList.add("active");
 
@@ -173,26 +101,38 @@ function parseHash() {
 }
 
 function renderBackpack() {
-  document.getElementById("backpack-list").innerHTML = Object.values(COMPONENT_MEDIA).map(item => `
+  document.getElementById("backpack-list").innerHTML = Object.entries(COMPONENT_MEDIA).map(([key, item]) => `
     <div class="backpack-item">
-      ${item.img
-        ? `<img src="${item.img}" alt="${item.name}" class="part-thumb" />`
-        : `<div class="part-emoji part-thumb">${item.icon}</div>`}
+      ${item.img ? `<img src="${item.img}" alt="${item.name}" class="part-thumb" />` : `<div class="part-emoji part-thumb">${item.icon}</div>`}
       <strong>${item.name}</strong>
-      <div class="muted" style="font-size:0.88rem;">${item.desc}</div>
+      <div class="muted" style="font-size:0.86rem;">Gruppo: ${item.group}</div>
     </div>
   `).join("");
 }
 
-function renderIslandArt(world, idx = 0, cls = "") {
+function renderIslandArt(world, idx = 0) {
   if (world.image) {
-    return `<img src="${world.image}" alt="${world.name}" class="${cls}" style="animation-delay:${idx * 0.35}s" />`;
+    return `<img src="${world.image}" alt="${world.name}" style="animation-delay:${idx * 0.35}s" />`;
   }
   return `<div class="m0-badge" aria-hidden="true">🧭 M0</div>`;
 }
 
 function renderWorlds() {
   const grid = document.getElementById("worlds-grid");
+  if (!WORLDS.length) {
+    const isFile = location.protocol === "file:";
+    grid.innerHTML = `
+      <div class="panel" style="grid-column:1/-1;">
+        <h3>⚠️ Non riesco a caricare le isole</h3>
+        <p class="muted" style="margin:0;">
+          ${isFile
+            ? "Stai aprendo con <code>file://</code>. Avvia un server locale (es. <code>python -m http.server 8000</code>)."
+            : "Controlla <code>./data/lessons.json</code>."}
+        </p>
+      </div>
+    `;
+    return;
+  }
   grid.innerHTML = WORLDS.map((w, idx) => {
     const earned = w.levels.filter(l => state.done[l.id]).length;
     return `
@@ -202,22 +142,14 @@ function renderWorlds() {
       </button>
     `;
   }).join("");
-
   grid.querySelectorAll(".island-btn").forEach(btn => {
     btn.addEventListener("click", () => navigate({ view: "world", worldId: btn.dataset.world }));
   });
 }
 
-function shortActivityLabel(level) {
-  if (level.mode === "blank" || level.title.includes("Boss")) return "Boss finale";
-  const clean = level.title.replace(/^Livello \d+\s*·\s*/i, "");
-  return clean.length > 34 ? `${clean.slice(0, 32)}…` : clean;
-}
-
 function renderWorldRoad(worldId) {
   const world = findWorld(worldId);
   const buttonSrc = WORLD_BUTTONS[world.id] || "./assets/Button_0.png";
-
   document.getElementById("world-heading").textContent = world.name;
   document.getElementById("world-banner-art").innerHTML = renderIslandArt(world, 0);
   document.getElementById("world-banner-title").textContent = world.name;
@@ -227,93 +159,161 @@ function renderWorldRoad(worldId) {
   stage.innerHTML = `
     <div class="road-list">
       ${world.levels.map((lvl, idx) => {
-        const isBoss = lvl.mode === "blank" || lvl.title.includes("Boss");
         const isDone = Boolean(state.done[lvl.id]);
-        const badgeText = isBoss ? "👑" : `${idx + 1}`;
         return `
-          <button
-            type="button"
-            class="road-node ${isBoss ? "boss" : ""} ${isDone ? "done" : ""}"
-            data-world="${world.id}"
-            data-level="${lvl.id}"
-          >
+          <button type="button" class="road-node ${isDone ? "done" : ""}" data-level="${lvl.id}">
             <span class="btn-art-wrap">
               <img src="${buttonSrc}" alt="" aria-hidden="true" />
-              <span class="btn-cap-label">${badgeText}</span>
+              <span class="btn-cap-label">${idx + 1}</span>
             </span>
-            <span class="node-caption">${shortActivityLabel(lvl)}</span>
+            <span class="node-caption">${lvl.title}</span>
             <span class="node-star">${isDone ? "⭐ Stella presa" : "Tocca per aprire"}</span>
           </button>
         `;
       }).join("")}
     </div>
   `;
-
   stage.querySelectorAll(".road-node").forEach(btn => {
     btn.addEventListener("click", () => navigate({ view: "activity", levelId: btn.dataset.level }));
   });
 }
 
-function renderWorkbenchVisual(worldId, level) {
-  const heroKey =
-    worldId === "led" ? "led" :
-    worldId === "pot" ? "potentiometer" :
-    worldId === "sound" ? "speaker" :
-    worldId === "motor" ? "dc-motor" : "arduino";
-  const hero = COMPONENT_MEDIA[heroKey] || COMPONENT_MEDIA.arduino;
+function renderActivityAnimation(level) {
+  const anim = level.activity?.animation;
+  if (!anim) return "";
 
-  const wireSteps = {
-    m0: [
-      "1. Cavo USB: collega Arduino R3 al computer.",
-      "2. Controlla: nessun filo tra 5V e GND.",
-      "3. Osserva il LED 'L' sulla scheda."
-    ],
-    led: [
-      "1. Filo ROSSO: 5V (o pin 13/9) → riga + o gamba lunga (+) del LED.",
-      "2. Resistenza 1kΩ: in serie per frenare la corrente.",
-      "3. Filo NERO: gamba corta (-) del LED → GND."
-    ],
-    pot: [
-      "1. Esterni manopola: uno a 5V (rosso), l'altro a GND (nero).",
-      "2. Centro manopola: filo segnale → A0.",
-      "3. Se usi il LED: sempre resistenza 1kΩ + gamba corta su GND."
-    ],
-    sound: [
-      "1. Un piedino dello speaker → pin 6/8.",
-      "2. L'altro piedino → GND (nero).",
-      "3. Mai collegare 5V diretto a GND."
-    ],
-    motor: [
-      "1. GND in comune: negativo alimentazione + GND Arduino + Source MOSFET.",
-      "2. Segnale PWM (pin 9) → Gate del MOSFET.",
-      "3. Motore DC sul ramo di potenza (Drain)."
-    ]
-  }[worldId] || [];
+  if (anim.type === "step-carousel") {
+    const steps = anim.steps || [];
+    const first = steps[0] || { n: 0, title: "", detail: "", img: anim.baseImage || "./assets/Breadboard.png", badge: "" };
+    const extrasBar = `
+      <div class="step-controls">
+        <button type="button" id="btn-step-prev">← Indietro</button>
+        <button type="button" id="btn-step-next" style="background:var(--sky);">Avanti →</button>
+        <button type="button" id="btn-step-play" style="background:var(--yellow);">▶ Riproduci passi</button>
+        ${anim.interactiveFlip ? `<button type="button" id="btn-flip-led" style="background:#fef9c3;">🔄 Gira LED</button>` : ""}
+        ${anim.interactiveLanes ? `<button type="button" id="btn-toggle-lanes" style="background:#dcfce7;">🔀 Serie / Parallelo</button>` : ""}
+        ${anim.interactiveTraffic ? `<button type="button" id="btn-toggle-traffic" style="background:#fee2e2;">🚦 Ciclo Semaforo</button>` : ""}
+      </div>
+    `;
+    const trafficBar = anim.interactiveTraffic ? `
+      <div id="traffic-sim" class="traffic-sim-bar">
+        <span class="tl-dot tl-green on" data-tl="green"></span>
+        <span class="tl-dot tl-yellow" data-tl="yellow"></span>
+        <span class="tl-dot tl-red" data-tl="red"></span>
+        <span id="traffic-label">Verde (2s)</span>
+      </div>
+    ` : "";
+    return `
+      <div class="anim-box step-carousel" data-step-idx="0">
+        <div class="step-pills">
+          ${steps.map((s, i) => `
+            <button type="button" class="step-pill-btn ${i === 0 ? "active" : ""}" data-step-go="${i}">
+              ${s.n}. ${s.badge || s.title}
+            </button>
+          `).join("")}
+        </div>
+        <div class="step-stage-grid">
+          <div class="step-photo-card">
+            <div id="step-schema-wrap">
+              ${typeof renderTinkercadSchema === "function"
+                ? renderTinkercadSchema(anim.schemaType || "power-resistor", first.n || 0, { parallel: true, flipped: false, trafficState: "green" })
+                : `<img id="step-img" src="${first.img || anim.baseImage || "./assets/Breadboard.png"}" alt="${first.title}" />`}
+            </div>
+            <div class="step-zone-pill" id="step-badge">Passo ${first.n} · ${first.badge || ""}</div>
+          </div>
+          <div class="step-photo-card">
+            <strong id="step-title">${first.title}</strong>
+            <p id="step-detail" style="margin:0;">${first.detail}</p>
+            ${extrasBar}
+            ${trafficBar}
+          </div>
+        </div>
+        <div id="step-mode-note" class="anim-one-line">${anim.caption || ""}</div>
+      </div>
+    `;
+  }
+
+  if (anim.type === "ide-tutorial") {
+    const steps = anim.steps || [];
+    return `
+      <div class="anim-box ide-tutorial-box">
+        ${steps.map(st => {
+          const linksHtml = (st.links || []).map(lk =>
+            `<a class="ide-ext-link" href="${lk.url}" target="_blank" rel="noopener noreferrer">↗ ${lk.label}</a>`
+          ).join("");
+          return `
+            <div class="ide-step-card">
+              <div class="ide-step-head">
+                <span class="ide-step-num">${st.step}</span>
+                <strong>${st.title}</strong>
+                ${st.adultNote ? `<span class="ide-adult-tag">${st.adultNote}</span>` : ""}
+              </div>
+              <p style="margin:0;">${st.detail}</p>
+              ${linksHtml ? `<div class="ide-step-links">${linksHtml}</div>` : ""}
+              ${st.check ? `<div class="ide-step-check">Controllo: ${st.check}</div>` : ""}
+            </div>
+          `;
+        }).join("")}
+        <div class="anim-one-line">${anim.caption || "Completa le 4 tappe e poi carica il codice Blink."}</div>
+      </div>
+    `;
+  }
+
+  if (anim.type === "breadboard-touch" && typeof renderBreadboardAnimation === "function") {
+    return renderBreadboardAnimation(anim);
+  }
+
+  if (anim.type === "component-inspector") {
+    const items = anim.items || [];
+    return `
+      <div class="anim-box">
+        <div class="anim-inspector-grid">
+          ${items.map(it => {
+            const media = COMPONENT_MEDIA[it.key] || { icon: "🧩", name: it.key, img: null };
+            return `
+              <button type="button" class="inspect-tile" data-line="${it.oneLine.replace(/"/g, "&quot;")}" data-name="${media.name}">
+                ${media.img ? `<img src="${media.img}" alt="${media.name}" />` : `<span class="part-emoji">${media.icon}</span>`}
+                <span>${media.name}</span>
+              </button>
+            `;
+          }).join("")}
+        </div>
+        <div id="inspect-line" class="anim-one-line">Tocca un pezzo per leggere in una riga cosa fa.</div>
+      </div>
+    `;
+  }
+
+  if (anim.type === "knob-slider") {
+    return `
+      <div class="anim-box">
+        <label for="anim-knob"><strong>Cursore (0–1023):</strong> <span id="anim-knob-val">512</span></label>
+        <input id="anim-knob" type="range" min="0" max="1023" value="512" style="width:100%;margin:8px 0;" />
+        <div id="anim-bulb" class="sim-bulb" style="opacity:0.5;">💡 Luce LED</div>
+      </div>
+    `;
+  }
+
+  if (anim.type === "led-flip") {
+    return `
+      <div class="anim-box">
+        <button type="button" id="btn-flip-led" style="background:var(--yellow);">🔄 Gira LED</button>
+        <div id="anim-flip-status" class="anim-one-line" style="margin-top:8px;">Verso corretto: LED acceso ✨</div>
+      </div>
+    `;
+  }
+
+  if (anim.type === "motor-spin") {
+    return `
+      <div class="anim-box">
+        <button type="button" id="btn-spin-dir" style="background:var(--sky);">🔄 Inverti poli</button>
+        <div id="anim-spin-status" class="anim-one-line" style="margin-top:8px;">Rotazione: ↻ Orario</div>
+      </div>
+    `;
+  }
 
   return `
-    <div class="real-board-stage">
-      <div class="board-pair">
-        <figure class="board-card">
-          <img src="./assets/Arduino.png" alt="Arduino UNO R3" />
-          <figcaption><strong>Arduino R3</strong> · 5V, GND, ~PWM, A0–A5</figcaption>
-        </figure>
-        <figure class="board-card">
-          <img src="./assets/Breadboard.png" alt="Breadboard" />
-          <figcaption><strong>Breadboard</strong> · binari +/− e colonne da 5</figcaption>
-        </figure>
-      </div>
-
-      <div class="hero-part-callout">
-        ${hero.img ? `<img src="${hero.img}" alt="${hero.name}" />` : `<div class="part-emoji">${hero.icon}</div>`}
-        <div>
-          <strong>Pezzo protagonista: ${hero.name}</strong>
-          <p class="muted" style="margin:4px 0 0;">${hero.desc}</p>
-        </div>
-      </div>
-
-      <ul class="wire-checklist">
-        ${wireSteps.map(step => `<li>${step}</li>`).join("")}
-      </ul>
+    <div class="anim-box">
+      <div class="anim-one-line">${anim.caption || "Animazione interattiva della missione."}</div>
     </div>
   `;
 }
@@ -327,108 +327,205 @@ function renderActivityPage(levelId) {
 
   document.getElementById("activity-crumb").textContent = `${world.name} · Scheda Missione`;
   document.getElementById("activity-title").textContent = level.title;
-  document.getElementById("activity-subtitle").textContent = [
-    level.durationMinutes ? `⏱️ ${level.durationMinutes} min` : "",
-    level.concept ? `💡 ${level.concept}` : ""
-  ].filter(Boolean).join(" · ");
+  document.getElementById("activity-subtitle").textContent = level.durationMinutes ? `⏱️ ${level.durationMinutes} min` : "";
 
   const partKeys = (level.components || []).filter(k => COMPONENT_MEDIA[k]);
-  const stepsHtml = Array.isArray(level.steps) && level.steps.length
-    ? `<ol class="wire-checklist" style="margin-top:8px;">${level.steps.map(s => `<li>${s}</li>`).join("")}</ol>`
-    : "";
-
-  const guideHtml = (level.goldenRule || stepsHtml || level.expectedResult || level.challenge) ? `
-    <div class="box-note">
-      ${level.goldenRule ? `<div><strong>🛡️ Regola d'oro:</strong> ${level.goldenRule}</div>` : ""}
-      ${stepsHtml}
-      ${level.expectedResult ? `<p class="muted" style="margin:8px 0 0;"><strong>🎯 Risultato atteso:</strong> ${level.expectedResult}</p>` : ""}
-      ${level.challenge ? `<p style="margin:8px 0 0;"><strong>⚡ Sfida:</strong> ${level.challenge}</p>` : ""}
-    </div>
-  ` : "";
-
-  const troubleHtml = (level.troubleshooting || []).map(t => `
-    <div class="box-note">
-      <strong>🔧 Se succede:</strong> ${t.issue}
-      <div class="muted" style="margin-top:4px;"><strong>Soluzione:</strong> ${t.fix}</div>
-    </div>
-  `).join("");
-
   const extrasHtml = (level.extras || []).map((ex, i) => `
     <div class="box-note">
-      <div><strong>Domanda extra:</strong> ${ex.q}</div>
+      <div><strong>Sfida extra:</strong> ${ex.q}</div>
       <button type="button" data-ex="${i}" style="margin-top:8px;background:var(--blue);color:#fff;">Mostra idea</button>
       <div class="feedback" id="ex-ans-${i}" hidden>${ex.a}</div>
     </div>
   `).join("");
 
-  const blankHtml = level.mode === "blank" ? `
-    <div class="box-note">
-      <label for="blank-input"><strong>${level.blankPrompt || "Completa il codice:"}</strong></label>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
-        <input id="blank-input" type="text" placeholder="Scrivi qui..." style="padding:8px 10px;border:2px solid var(--border);border-radius:10px;" />
-        <button type="button" id="btn-check-blank" style="background:var(--purple);color:#fff;">Controlla Boss</button>
-      </div>
-      <div id="blank-feedback" class="feedback"></div>
-    </div>
+  const codePanel = level.code ? `
+    <section class="panel">
+      <h3>💻 Codice Arduino</h3>
+      <pre><code>${level.code}</code></pre>
+      <button type="button" id="btn-copy">📋 Copia codice</button>
+    </section>
   ` : "";
 
-  const checkHtml = level.check ? `
-    <div class="panel">
-      <h3>🧠 Verifica prima della stella</h3>
+  const checkPanel = level.check ? `
+    <section class="panel">
+      <h3>🧠 Domanda (scorri e rispondi)</h3>
       <p style="margin:0;">${level.check.q}</p>
       <div class="choices">
         ${level.check.options.map((opt, idx) => `<button type="button" class="check-opt" data-idx="${idx}">${opt}</button>`).join("")}
       </div>
       <div id="check-feedback" class="feedback"></div>
-    </div>
+    </section>
   ` : "";
 
   const body = document.getElementById("activity-body");
   body.innerHTML = `
-    <div>
-      <section class="panel">
-        <h3>🧩 Pezzi di questa missione</h3>
-        <div class="parts-row">
-          ${partKeys.map(k => {
-            const m = COMPONENT_MEDIA[k];
-            return `<span class="part-chip">${m.img ? `<img src="${m.img}" alt="" />` : m.icon} ${m.name}</span>`;
-          }).join("")}
-        </div>
-      </section>
+    <section class="panel">
+      <h3>🧩 Pezzi di questa missione</h3>
+      <div class="parts-row">
+        ${partKeys.map(k => {
+          const m = COMPONENT_MEDIA[k];
+          return `<span class="part-chip">${m.img ? `<img src="${m.img}" alt="" />` : m.icon} ${m.name}</span>`;
+        }).join("")}
+      </div>
+    </section>
 
-      <section class="panel">
-        <h3>🔌 Schema Arduino + Breadboard + Cavi</h3>
-        ${renderWorkbenchVisual(world.id, level)}
-        ${level.diagram ? `<p class="muted" style="margin:10px 0 0;"><strong>Mappa rapida:</strong> <code>${level.diagram}</code></p>` : ""}
-      </section>
+    <section class="panel">
+      <h3>⚡ Attività</h3>
+      <p style="margin:0 0 6px;"><strong>${level.activity?.title || ""}</strong></p>
+      <p class="muted" style="margin:0 0 12px;">${level.activity?.instruction || ""}</p>
+      ${renderActivityAnimation(level)}
+    </section>
 
-      <section class="panel">
-        <h3>📖 Istruzioni</h3>
-        <p style="margin:0;">${level.concept || ""}</p>
-        ${guideHtml}
-        ${extrasHtml}
-        ${troubleHtml}
-      </section>
-    </div>
+    ${codePanel}
+    ${checkPanel}
 
-    <div>
-      <section class="panel">
-        <h3>💻 Codice Arduino</h3>
-        ${level.code
-          ? `<pre><code>${level.code}</code></pre><button type="button" id="btn-copy">📋 Copia codice</button>`
-          : `<p class="muted" style="margin:0;">Questa missione è 100% pratica sul banco: non serve caricare codice.</p>`}
-        ${blankHtml}
-      </section>
-
-      ${checkHtml}
-
-      <section class="panel">
-        <button type="button" class="complete-btn" id="btn-star">
-          ${state.done[level.id] ? "⭐ Stella già raccolta!" : "⭐ Prendi la stella"}
-        </button>
-      </section>
-    </div>
+    <section class="panel">
+      ${extrasHtml}
+      <button type="button" class="complete-btn" id="btn-star" style="margin-top:${extrasHtml ? "12px" : "0"};">
+        ${state.done[level.id] ? "⭐ Stella già raccolta!" : "⭐ Prendi la stella"}
+      </button>
+    </section>
   `;
+
+  const carouselEl = body.querySelector(".step-carousel");
+  if (carouselEl && level.activity?.animation?.type === "step-carousel") {
+    const anim = level.activity.animation;
+    const steps = anim.steps || [];
+    let idx = 0;
+    let playTimer = null;
+    let trafficTimer = null;
+    let parallel = true;
+    let flipped = false;
+    let trafficState = "green";
+
+    const redrawSchema = (st) => {
+      const wrap = carouselEl.querySelector("#step-schema-wrap");
+      if (wrap && typeof renderTinkercadSchema === "function") {
+        wrap.innerHTML = renderTinkercadSchema(anim.schemaType || "power-resistor", st.n || 0, {
+          parallel,
+          flipped,
+          trafficState
+        });
+      }
+    };
+
+    const showStep = (nextIdx) => {
+      idx = (nextIdx + steps.length) % steps.length;
+      const st = steps[idx];
+      carouselEl.querySelectorAll(".step-pill-btn").forEach((b, i) => b.classList.toggle("active", i === idx));
+      redrawSchema(st);
+      const badgeEl = carouselEl.querySelector("#step-badge");
+      const titleEl = carouselEl.querySelector("#step-title");
+      const detailEl = carouselEl.querySelector("#step-detail");
+      if (badgeEl) badgeEl.textContent = `Passo ${st.n} · ${st.badge || ""}`;
+      if (titleEl) titleEl.textContent = st.title;
+      if (detailEl) detailEl.textContent = st.detail;
+    };
+
+    carouselEl.querySelectorAll("[data-step-go]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        clearInterval(playTimer);
+        showStep(Number(btn.dataset.stepGo));
+      });
+    });
+
+    const prevBtn = carouselEl.querySelector("#btn-step-prev");
+    const nextBtn = carouselEl.querySelector("#btn-step-next");
+    const playBtn = carouselEl.querySelector("#btn-step-play");
+    if (prevBtn) prevBtn.addEventListener("click", () => { clearInterval(playTimer); showStep(idx - 1); });
+    if (nextBtn) nextBtn.addEventListener("click", () => { clearInterval(playTimer); showStep(idx + 1); });
+    if (playBtn) {
+      playBtn.addEventListener("click", () => {
+        if (playTimer) {
+          clearInterval(playTimer);
+          playTimer = null;
+          playBtn.textContent = "▶ Riproduci passi";
+          return;
+        }
+        playBtn.textContent = "⏸ Pausa";
+        playTimer = setInterval(() => showStep(idx + 1), 2200);
+      });
+    }
+
+    const lanesBtn = carouselEl.querySelector("#btn-toggle-lanes");
+    if (lanesBtn) {
+      lanesBtn.addEventListener("click", () => {
+        parallel = !parallel;
+        redrawSchema(steps[idx] || {});
+        const note = carouselEl.querySelector("#step-mode-note");
+        if (note) {
+          note.textContent = parallel
+            ? "PARALLELO (corsie affiancate): 2 strade = più corrente, LED più luminoso."
+            : "SERIE (fila indiana): 1 strada = più freno, LED più debole.";
+        }
+      });
+    }
+
+    const trafficBtn = carouselEl.querySelector("#btn-toggle-traffic");
+    if (trafficBtn) {
+      const seq = [
+        { cls: "tl-green", label: "Verde (2s)", ms: 1200 },
+        { cls: "tl-yellow", label: "Giallo (0.8s)", ms: 800 },
+        { cls: "tl-red", label: "Rosso (2s)", ms: 1200 }
+      ];
+      let tIdx = 0;
+      const runTraffic = () => {
+        clearTimeout(trafficTimer);
+        const cur = seq[tIdx % seq.length];
+        trafficState = cur.cls.replace("tl-", "");
+        redrawSchema(steps[idx] || {});
+        carouselEl.querySelectorAll(".tl-dot").forEach(d => d.classList.toggle("on", d.classList.contains(cur.cls)));
+        const lbl = carouselEl.querySelector("#traffic-label");
+        if (lbl) lbl.textContent = cur.label;
+        tIdx += 1;
+        trafficTimer = setTimeout(runTraffic, cur.ms);
+      };
+      trafficBtn.addEventListener("click", runTraffic);
+    }
+  }
+
+  if (typeof bindBreadboardAnimation === "function") {
+    bindBreadboardAnimation(body, level);
+  }
+
+  body.querySelectorAll(".inspect-tile").forEach(tile => {
+    tile.addEventListener("click", () => {
+      body.querySelectorAll(".inspect-tile").forEach(t => t.classList.remove("active"));
+      tile.classList.add("active");
+      document.getElementById("inspect-line").textContent = `${tile.dataset.name}: ${tile.dataset.line}`;
+    });
+  });
+
+  const knob = document.getElementById("anim-knob");
+  if (knob) {
+    knob.addEventListener("input", () => {
+      const v = Number(knob.value);
+      document.getElementById("anim-knob-val").textContent = String(v);
+      document.getElementById("anim-bulb").style.opacity = String(Math.max(0.12, v / 1023));
+    });
+  }
+
+  let flipped = false;
+  const flipBtn = document.getElementById("btn-flip-led");
+  if (flipBtn) {
+    flipBtn.addEventListener("click", () => {
+      flipped = !flipped;
+      document.getElementById("anim-flip-status").textContent = flipped
+        ? "LED girato: senso bloccato (spento)"
+        : "Verso corretto: LED acceso ✨";
+    });
+  }
+
+  let cw = true;
+  const spinBtn = document.getElementById("btn-spin-dir");
+  if (spinBtn) {
+    spinBtn.addEventListener("click", () => {
+      cw = !cw;
+      document.getElementById("anim-spin-status").textContent = cw
+        ? "Rotazione: ↻ Orario"
+        : "Rotazione: ↺ Antiorario";
+    });
+  }
 
   body.querySelectorAll("[data-ex]").forEach(btn => {
     btn.addEventListener("click", () => {
@@ -449,17 +546,6 @@ function renderActivityPage(levelId) {
     });
   }
 
-  const blankBtn = document.getElementById("btn-check-blank");
-  if (blankBtn) {
-    blankBtn.addEventListener("click", () => {
-      const val = document.getElementById("blank-input").value.trim().toLowerCase();
-      const ok = (level.accepted || []).map(x => x.toLowerCase()).includes(val);
-      document.getElementById("blank-feedback").textContent = ok
-        ? "🏆 Boss completato!"
-        : "🔍 Riprova a controllare il suggerimento.";
-    });
-  }
-
   body.querySelectorAll(".check-opt").forEach(btn => {
     btn.addEventListener("click", () => {
       const ok = Number(btn.dataset.idx) === level.check.answer;
@@ -469,7 +555,7 @@ function renderActivityPage(levelId) {
       }
       document.getElementById("check-feedback").textContent = ok
         ? "✅ Ottimo! Ora puoi prendere la stella."
-        : "🤔 Quasi! Rileggi lo schema qui accanto.";
+        : "🤔 Quasi! Riprova.";
     });
   });
 

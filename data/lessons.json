@@ -1,5 +1,5 @@
 {
-  "$schema": "arduino-isole-v1",
+  "$schema": "arduino-isole-v2",
   "meta": {
     "title": "Le 5 Isole di Arduino",
     "locale": "it-IT",
@@ -8,11 +8,8 @@
       10
     ],
     "storageKey": "arduino_isole_progress_v1",
-    "metaphor": {
-      "current": "energia in tubo",
-      "code": "ricetta di comandi",
-      "mosfet": "cancello potente"
-    },
+    "assetsDir": "./assets",
+    "animationsDir": "./assets/animations",
     "certificate": {
       "title": "Patente dell'Inventore",
       "passingScorePercent": 70
@@ -26,22 +23,19 @@
       "name": "M0 · Campo Base",
       "worldKey": "m0",
       "image": "./assets/Mondo_0.png",
-      "note": "Arduino R3, breadboard, cavi e primo upload senza fretta.",
+      "note": "Apri la scatola, separa i pezzi e fai il primo test senza fretta.",
       "badge": {
         "id": "badge-base",
         "label": "Esploratore di Base"
       },
-      "themeColor": "#2a9d8f",
-      "summary": "Conosci i pezzi, la breadboard e il primo lampeggio.",
       "lessons": [
         {
           "id": "L0-1",
-          "legacyId": "m0-1",
           "order": 1,
-          "slug": "cassetta-degli-attrezzi",
-          "title": "Livello 1 · La cassetta degli attrezzi",
+          "slug": "separa-i-pezzi",
+          "title": "Livello 1 · Separa i pezzi sul tavolo",
           "durationMinutes": 10,
-          "mode": "guided",
+          "mode": "interactive-sorter",
           "hasCode": false,
           "components": [
             "arduino",
@@ -54,100 +48,126 @@
             "dc-motor",
             "wires"
           ],
-          "concept": "Ogni pezzo ha un ruolo preciso, come in una squadra.",
-          "diagram": "Kit: Arduino R3 · Breadboard · LED · 1kΩ · Manopola · Speaker · MOSFET · Motore DC · Cavi",
-          "animation": {
-            "type": "component-hotspot-map",
-            "caption": "Clicca su un componente per scoprire cosa fa."
+          "activity": {
+            "title": "Separa tutti i componenti e tocca ognuno per scoprire cosa fa",
+            "instruction": "Tocca o clicca ogni pezzo nell'animazione qui sotto: compare una sola riga con il suo ruolo. Poi raggruppa i pezzi fisici sul tavolo in 3 mucchi: cervello/base, luci/suono, movimento/cavi.",
+            "animation": {
+              "type": "component-inspector",
+              "caption": "Tocca un pezzo per leggere in una riga cosa fa.",
+              "optionalMedia": "./assets/animations/L0-1-inspector.webm",
+              "items": [
+                {
+                  "key": "arduino",
+                  "oneLine": "Il cervello che esegue la ricetta di comandi."
+                },
+                {
+                  "key": "breadboard",
+                  "oneLine": "La lavagna con fori per collegare senza saldare."
+                },
+                {
+                  "key": "led",
+                  "oneLine": "Una piccola lampadina a senso unico."
+                },
+                {
+                  "key": "resistor",
+                  "oneLine": "Un freno che protegge i LED dalla troppa corrente."
+                },
+                {
+                  "key": "potentiometer",
+                  "oneLine": "Una manopola che cambia il valore quando la giri."
+                },
+                {
+                  "key": "speaker",
+                  "oneLine": "Un altoparlante che trasforma le onde in note."
+                },
+                {
+                  "key": "mosfet",
+                  "oneLine": "Un cancello potente comandato da Arduino."
+                },
+                {
+                  "key": "dc-motor",
+                  "oneLine": "Un motorino che fa girare ruote o ventole."
+                },
+                {
+                  "key": "wires",
+                  "oneLine": "I ponti colorati che portano il segnale."
+                }
+              ]
+            }
           },
-          "build": {
-            "goldenRule": "Maneggia i pin con calma senza piegarli a caso.",
-            "steps": [
-              "Apri la scatola e raggruppa i pezzi simili.",
-              "Metti Arduino e breadboard davanti a te."
-            ]
-          },
-          "test": {
-            "expectedResult": "Sai indicare almeno 5 componenti e dire a cosa servono."
-          },
-          "challenge": "Trova qual è il pezzo più piccolo e quale quello più rumoroso.",
           "check": {
-            "q": "Come riconosci al volo una resistenza nella scatola?",
+            "q": "Quale pezzo fa da freno per non bruciare il LED?",
             "options": [
-              "Ha le strisce colorate e due piedini uguali",
-              "Ha 3 piedini e una manopola che gira",
-              "Ha una porta USB integrata"
+              "La resistenza 1kΩ",
+              "La manopola",
+              "Il cavo USB"
             ],
             "answer": 0
           },
           "extras": [
             {
-              "q": "Sfida rapida: qual è il pezzo più piccolo e quale quello più rumoroso?",
-              "a": "I più piccoli e leggeri da confondere sono resistenze e LED; il più rumoroso (quando pilotato) è lo speaker passivo o il motore DC."
-            }
-          ],
-          "troubleshooting": [
-            {
-              "issue": "Non riconosco le resistenze",
-              "fix": "Hanno le strisce colorate e due piedini uguali."
+              "q": "Sfida sul tavolo: qual è il pezzo più piccolo e quale quello più rumoroso?",
+              "a": "I più piccoli sono resistenze e LED; i più rumorosi (quando attivi) sono speaker e motore DC."
             }
           ],
           "code": null
         },
         {
           "id": "L0-2",
-          "legacyId": "m0-2",
           "order": 2,
           "slug": "mappa-della-breadboard",
-          "title": "Livello 2 · Come funziona la Breadboard",
+          "title": "Livello 2 · Esplora i fori della breadboard",
           "durationMinutes": 10,
-          "mode": "guided",
+          "mode": "interactive-breadboard",
           "hasCode": false,
           "components": [
             "breadboard",
             "wires"
           ],
-          "concept": "Le righe centrali sono collegamenti corti; i binari + e - corrono per tutta la lunghezza.",
-          "diagram": "Binari (+ / -) = orizzontali  |  Centro = colonne da 5 (divise dal fosso)",
-          "animation": {
-            "type": "breadboard-highlighter",
-            "caption": "Seleziona una riga o un binario per vedere i fori collegati."
+          "activity": {
+            "title": "Esplora la breadboard: tocca i binari e il centro",
+            "instruction": "Tocca un lato o un gruppo di fori per vedere quali pin sono collegati tra loro. Il lato + va a 5V, il lato - va a GND, e il centro serve per resistenze, LED, manopole, MOSFET e motori.",
+            "animation": {
+              "type": "breadboard-touch",
+              "image": "./assets/Breadboard.png",
+              "caption": "Tocca una zona sulla breadboard per illuminare i pin collegati.",
+              "zones": {
+                "rail-plus": {
+                  "label": "Binario + (rosso)",
+                  "oneLine": "Questo lato va collegato a 5V: tutti i fori su questa riga sono uniti in orizzontale."
+                },
+                "rail-minus": {
+                  "label": "Binario - (blu)",
+                  "oneLine": "Questo lato va collegato a GND: tutti i fori su questa riga sono uniti in orizzontale."
+                },
+                "center-top": {
+                  "label": "Centro (f–j)",
+                  "oneLine": "Qui infili i pezzi (resistenze, LED, manopole, MOSFET, motori): 5 fori in verticale sono collegati."
+                },
+                "center-bottom": {
+                  "label": "Centro (a–e)",
+                  "oneLine": "Anche qui i fori sono uniti a gruppi di 5 in verticale, ma il solco centrale li separa da sopra."
+                }
+              }
+            }
           },
-          "build": {
-            "goldenRule": "Due fori nella stessa riga parlano tra loro; il solco centrale li separa.",
-            "steps": [
-              "Osserva i segni + e - ai lati.",
-              "Inserisci due cavetti nella stessa riga."
-            ]
-          },
-          "test": {
-            "expectedResult": "Capisci dove infilare due piedini senza fare corti."
-          },
-          "challenge": "Spiega a parole perché il canale centrale divide la breadboard.",
           "check": {
-            "q": "Se due piedini sono nella STESSA colonna centrale (stesso lato del fosso), sono collegati?",
+            "q": "Se infili due fili nella stessa colonna centrale (stesso lato del solco), sono collegati?",
             "options": [
-              "Sì, sono sulla stessa striscia metallica",
-              "No, sono isolati",
-              "Solo se usi 2 resistenze"
+              "Sì, sono sulla stessa striscia",
+              "No, sono separati",
+              "Solo se usi il motore"
             ],
             "answer": 0
           },
           "extras": [],
-          "troubleshooting": [
-            {
-              "issue": "I cavetti ballano",
-              "fix": "Spingili fino in fondo nella fessura."
-            }
-          ],
           "code": null
         },
         {
           "id": "L0-3",
-          "legacyId": "m0-3",
           "order": 3,
           "slug": "primo-battito-ide",
-          "title": "Livello 3 · Il primo battito (IDE)",
+          "title": "Livello 3 · Primo battito con l'USB",
           "durationMinutes": 15,
           "mode": "full",
           "hasCode": true,
@@ -155,40 +175,67 @@
             "arduino",
             "usb-cable"
           ],
-          "concept": "Il computer invia la ricetta ad Arduino tramite il cavo USB.",
-          "diagram": "PC (IDE) ──USB──> Arduino R3 (LED L su pin 13)",
-          "animation": {
-            "type": "usb-upload-flow",
-            "caption": "Compila -> Collega porta -> Carica -> Lampeggio."
+          "activity": {
+            "title": "Guida semplice: scarica Arduino IDE, trova la porta e fai lampeggiare 'L'",
+            "instruction": "Segui le 4 tappe con calma. Le parole difficili sono spiegate al volo e, se serve, chiedi una mano a un adulto.",
+            "animation": {
+              "type": "ide-tutorial",
+              "caption": "Legenda bottoni: ✓ controlla se ci sono errori · → spedisce il codice ad Arduino.",
+              "steps": [
+                {
+                  "step": 1,
+                  "title": "Scarica il programma sul computer",
+                  "adultNote": "Per adulti",
+                  "detail": "Apri la pagina ufficiale di Arduino, clicca sul bottone del tuo computer (Windows, Mac o Linux) e scarica il file. Se chiede una donazione, puoi cliccare su 'Just Download' per scaricarlo gratis.",
+                  "check": "Hai trovato il file scaricato nella cartella Download?",
+                  "links": [
+                    {
+                      "label": "Scarica Arduino IDE (arduino.cc)",
+                      "url": "https://www.arduino.cc/en/software/"
+                    },
+                    {
+                      "label": "Guida ufficiale (inglese)",
+                      "url": "https://docs.arduino.cc/software/ide-v2/tutorials/getting-started/ide-v2-downloading-and-installing/"
+                    }
+                  ]
+                },
+                {
+                  "step": 2,
+                  "title": "Installa Arduino IDE (chiedi a un adulto)",
+                  "adultNote": "Per adulti",
+                  "detail": "Fai doppio clic sul file scaricato e segui i passaggi. Se vedi una spunta per i driver USB (sono i 'traduttori' che aiutano il computer a capire Arduino), lasciala attiva. Poi apri il programma.",
+                  "check": "Si apre la finestra con il foglio bianco al centro e una fascia in basso?",
+                  "links": []
+                },
+                {
+                  "step": 3,
+                  "title": "Attacca il cavo e trova la 'strada' giusta (la porta)",
+                  "adultNote": "Controllo veloce",
+                  "detail": "Usa un cavo USB dati (quello che sposta i file, non solo la carica) per collegare Arduino. In alto scegli Arduino Uno e poi la porta (è il nome della presa: su Windows spesso COM3 o COM4, su Mac usbmodem, su Linux ttyACM0). Se la lista è vuota o dà scritte rosse, cambia cavo o porta USB.",
+                  "check": "Il nome della porta resta lì e, quando premi la freccia Carica (→), non escono errori rossi?",
+                  "links": []
+                },
+                {
+                  "step": 4,
+                  "title": "Fai il primo battito (Blink)",
+                  "adultNote": "Test finale",
+                  "detail": "Copia il codice qui sotto, incollalo nel foglio centrale e premi la freccia Carica (→). Spunta (✓) controlla solo se hai scritto bene; freccia (→) spedisce il codice ad Arduino. Guarda la lucina 'L' sulla scheda: se lampeggia ogni mezzo secondo, tutto funziona!",
+                  "check": "La lucina 'L' lampeggia? Allora sei pronto per la stella!",
+                  "links": []
+                }
+              ]
+            }
           },
-          "build": {
-            "goldenRule": "Controlla sempre scheda e porta prima di premere Carica.",
-            "steps": [
-              "Installa Arduino IDE.",
-              "Collega Arduino al PC con il cavo USB.",
-              "Carica Blink."
-            ]
-          },
-          "test": {
-            "expectedResult": "Il LED integrato su Arduino inizia a lampeggiare."
-          },
-          "challenge": "Cambia i numeri di attesa per farlo lampeggiare più in fretta.",
           "check": {
-            "q": "Se l'IDE dà errore di porta, qual è la prima cosa da controllare?",
+            "q": "Se l'IDE non trova la scheda, cosa controlli per prima cosa?",
             "options": [
-              "Cavo dati (non solo ricarica) e porta giusta",
-              "Cambiare colore ai LED",
-              "Scollegare la breadboard per sempre"
+              "Cavo dati e porta selezionata",
+              "Il colore del LED",
+              "La batteria del telecomando"
             ],
             "answer": 0
           },
           "extras": [],
-          "troubleshooting": [
-            {
-              "issue": "Errore di caricamento",
-              "fix": "Verifica cavo dati (non solo ricarica) e porta seriale."
-            }
-          ],
           "code": {
             "language": "cpp",
             "snippet": "void setup() {\n  pinMode(LED_BUILTIN, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(LED_BUILTIN, HIGH);\n  delay(500);\n  digitalWrite(LED_BUILTIN, LOW);\n  delay(500);\n}"
@@ -203,73 +250,94 @@
       "name": "M1 · Mondo LED",
       "worldKey": "led",
       "image": "./assets/Mondo_1.png",
-      "note": "Lampadine, resistenze da 1kΩ in serie/parallelo e semaforo finale.",
+      "note": "USB staccata, 5V e GND senza cortocircuiti, resistenze sulla breadboard e semaforo.",
       "badge": {
         "id": "badge-led",
         "label": "Maestro di Luce"
       },
-      "themeColor": "#e9c46a",
-      "summary": "Senso unico, serie vs parallelo e il tuo primo semaforo.",
       "lessons": [
         {
           "id": "L1-1",
-          "legacyId": "led-1",
           "order": 1,
-          "slug": "senso-unico-e-resistenza",
-          "title": "Senso unico e resistenza",
-          "durationMinutes": 12,
-          "mode": "guided",
+          "slug": "alimentazione-e-resistenze-breadboard",
+          "title": "Livello 1 · Alimentazione e resistenze sulla breadboard",
+          "durationMinutes": 15,
+          "mode": "guided-steps",
           "hasCode": false,
           "components": [
             "arduino",
-            "led",
-            "resistor",
             "breadboard",
+            "resistor",
             "wires"
           ],
-          "concept": "Il LED ha un verso obbligatorio; la resistenza fa da scudo.",
-          "diagram": "5V ── [1kΩ] ── (+ LED -) ── GND",
-          "animation": {
-            "type": "polarity-check",
-            "caption": "Gamba lunga verso il +, corta verso il -."
+          "activity": {
+            "title": "Monta 5V, GND e le resistenze passo passo (senza cortocircuiti)",
+            "instruction": "Segui i numeri da 0 a 3 nell'animazione qui sotto. Usa i bottoni Precedente/Successivo o Avvia animazione per vedere dove vanno i cavetti e le resistenze sulla breadboard.",
+            "animation": {
+              "type": "step-carousel",
+              "baseImage": "./assets/Breadboard.png",
+              "caption": "Regola d'oro: prima monti i pezzi a USB staccata, poi controlli che 5V e GND non si tocchino mai.",
+              "steps": [
+                {
+                  "n": 0,
+                  "title": "Non collegare Arduino al computer",
+                  "detail": "Lascia il cavo USB staccato mentre monti i pezzi: così lavori in sicurezza e non rischi cortocircuiti.",
+                  "zone": "none",
+                  "badge": "Sicurezza",
+                  "img": "./assets/Arduino.png"
+                },
+                {
+                  "n": 1,
+                  "title": "Collega 5V alla riga + (rossa)",
+                  "detail": "Prendi un cavetto (meglio rosso) da 5V su Arduino e infilalo nella fila + della breadboard. Tutti i fori di quella riga ricevono corrente.",
+                  "zone": "rail-plus",
+                  "badge": "5V → +",
+                  "img": "./assets/Breadboard.png"
+                },
+                {
+                  "n": 2,
+                  "title": "Collega GND sulla fila - più lontana",
+                  "detail": "Prendi un cavetto (meglio nero o blu) da GND su Arduino e infilalo nella fila - più lontana dalla riga +. Così tieni lontani i due poli.",
+                  "zone": "rail-minus",
+                  "badge": "GND → -",
+                  "img": "./assets/Breadboard.png"
+                },
+                {
+                  "n": 3,
+                  "title": "Controlla che 5V e GND non siano collegati insieme",
+                  "detail": "Guarda bene i cavetti: non devono finire sulla stessa fila o sullo stesso foro. Poi infila la resistenza a cavallo del solco centrale (o tra due colonne diverse), mai con le due gambe nello stesso foro.",
+                  "zone": "center-top",
+                  "badge": "Check",
+                  "img": "./assets/Resistor.png"
+                }
+              ],
+              "schemaType": "power-resistor"
+            }
           },
-          "build": {
-            "goldenRule": "Mai collegare un LED senza resistenza di protezione.",
-            "steps": [
-              "Metti una resistenza in serie al LED.",
-              "Collega a 5V e GND."
-            ]
-          },
-          "test": {
-            "expectedResult": "Il LED si accende fisso."
-          },
-          "challenge": "Prova a girare il LED: perché resta spento?",
           "check": {
-            "q": "Se giri il LED al contrario (corta su + e lunga su GND), cosa succede?",
+            "q": "Prima di infilare cavetti e resistenze sulla breadboard, cosa fai?",
             "options": [
-              "Non si accende (lascia passare la corrente in un solo verso)",
-              "Diventa blu",
-              "Fa esplodere l'USB"
+              "Lascio Arduino staccato dal computer (USB scollegata)",
+              "Collego subito 5V e GND sullo stesso foro",
+              "Accendo il motore al massimo"
             ],
             "answer": 0
           },
-          "extras": [],
-          "troubleshooting": [
+          "extras": [
             {
-              "issue": "Resta spento",
-              "fix": "Gira il LED di 180 gradi."
+              "q": "Perché mettiamo la resistenza a cavallo del solco centrale?",
+              "a": "Perché le due gambe restano separate e la corrente è costretta a passare dentro la resistenza invece di fare una scorciatoia."
             }
           ],
           "code": null
         },
         {
           "id": "L1-2",
-          "legacyId": "led-2",
           "order": 2,
-          "slug": "serie-vs-parallelo",
-          "title": "Serie vs Parallelo",
-          "durationMinutes": 12,
-          "mode": "guided",
+          "slug": "senso-unico-led",
+          "title": "Livello 2 · Gamba lunga, gamba corta (LED)",
+          "durationMinutes": 14,
+          "mode": "interactive-polarity",
           "hasCode": false,
           "components": [
             "arduino",
@@ -278,47 +346,140 @@
             "breadboard",
             "wires"
           ],
-          "concept": "In serie la luce cala; in parallelo ci sono più corsie e brilla di più.",
-          "diagram": "Serie: [1kΩ]-[1kΩ] (più fioco) | Parallelo: =1kΩ= (più forte)",
-          "animation": {
-            "type": "resistor-lanes",
-            "caption": "Confronta il flusso in serie e in parallelo."
+          "activity": {
+            "title": "Collega il LED con la resistenza e il verso giusto",
+            "instruction": "Il LED è come un tornello a senso unico: passa solo da un lato. Segui i passi 0–3 e prova anche il bottone Gira LED.",
+            "animation": {
+              "type": "step-carousel",
+              "baseImage": "./assets/Breadboard.png",
+              "caption": "Gamba lunga (+) verso la corrente che arriva, gamba corta (-) verso la resistenza e GND.",
+              "interactiveFlip": true,
+              "steps": [
+                {
+                  "n": 0,
+                  "title": "USB staccata e pronti",
+                  "detail": "Controlla che la breadboard abbia già 5V su + e GND su - senza fili incrociati.",
+                  "zone": "none",
+                  "badge": "Passo 0",
+                  "img": "./assets/LED.png"
+                },
+                {
+                  "n": 1,
+                  "title": "Infila la gamba lunga (+) nel centro",
+                  "detail": "Metti la gamba più lunga del LED in una colonna centrale (es. riga f) collegata tramite cavetto al + o al pin di comando.",
+                  "zone": "center-top",
+                  "badge": "Gamba +",
+                  "img": "./assets/LED.png"
+                },
+                {
+                  "n": 2,
+                  "title": "Metti la resistenza sulla gamba corta (-)",
+                  "detail": "Collega la gamba corta del LED alla resistenza da 1kΩ su una colonna vicina: la resistenza fa da freno per non bruciare il LED.",
+                  "zone": "center-bottom",
+                  "badge": "Freno 1kΩ",
+                  "img": "./assets/Resistor.png"
+                },
+                {
+                  "n": 3,
+                  "title": "Chiudi il giro verso GND (-)",
+                  "detail": "Con un cavetto porta l'altro capo della resistenza sulla fila - (GND). Se il LED non si accende, stacca l'USB e giralo!",
+                  "zone": "rail-minus",
+                  "badge": "Ritorno GND",
+                  "img": "./assets/Breadboard.png"
+                }
+              ],
+              "schemaType": "led-polarity"
+            }
           },
-          "build": {
-            "goldenRule": "Stesso LED, cambia solo come disponi le resistenze.",
-            "steps": [
-              "Prova due resistenze in serie.",
-              "Poi mettile in parallelo."
-            ]
-          },
-          "test": {
-            "expectedResult": "Noti la differenza di luminosità."
-          },
-          "challenge": "Indovina prima di collegare quale configurazione è più luminosa.",
           "check": {
-            "q": "Quale collegamento rende il LED più luminoso tra i due?",
+            "q": "Quale gamba del LED è il senso di ingresso (+)?",
             "options": [
-              "Due resistenze in parallelo",
-              "Due resistenze in serie",
-              "Sono identici"
+              "La gamba lunga",
+              "La gamba corta",
+              "Non ha importanza"
             ],
             "answer": 0
           },
           "extras": [],
-          "troubleshooting": [
-            {
-              "issue": "Nessuna differenza visibile",
-              "fix": "Controlla che entrambi i capi siano sulle righe giuste."
-            }
-          ],
           "code": null
         },
         {
           "id": "L1-3",
-          "legacyId": "led-3",
           "order": 3,
-          "slug": "accendi-spegni-semaforo",
-          "title": "Accendi, spegni, semaforo",
+          "slug": "serie-vs-parallelo",
+          "title": "Livello 3 · Corsie di resistenze (serie e parallelo)",
+          "durationMinutes": 15,
+          "mode": "interactive-lanes",
+          "hasCode": false,
+          "components": [
+            "arduino",
+            "led",
+            "resistor",
+            "breadboard",
+            "wires"
+          ],
+          "activity": {
+            "title": "Due resistenze sulla breadboard: fila indiana o corsie affiancate?",
+            "instruction": "Usa i passi 0–3 e cambia modalità (Serie / Parallelo) per capire come cambiano le strade della corrente e la luce del LED.",
+            "animation": {
+              "type": "step-carousel",
+              "baseImage": "./assets/Breadboard.png",
+              "caption": "In serie (fila indiana) la luce è più debole; in parallelo (corsie affiancate) passano più strade e il LED brilla di più.",
+              "interactiveLanes": true,
+              "steps": [
+                {
+                  "n": 0,
+                  "title": "USB staccata e 2 resistenze pronte",
+                  "detail": "Prendi due resistenze da 1kΩ e qualche cavetto corto. Ricorda: mai toccare + e - direttamente.",
+                  "zone": "none",
+                  "badge": "2x 1kΩ",
+                  "img": "./assets/Resistor.png"
+                },
+                {
+                  "n": 1,
+                  "title": "Modalità SERIE (fila indiana)",
+                  "detail": "Metti la prima resistenza tra due colonne, usa un cavetto per unire la fine della prima all'inizio della seconda, poi vai al LED.",
+                  "zone": "center-top",
+                  "badge": "1 strada",
+                  "img": "./assets/Breadboard.png"
+                },
+                {
+                  "n": 2,
+                  "title": "Modalità PARALLELO (corsie affiancate)",
+                  "detail": "Metti le due resistenze fianco a fianco tra le stesse due strisce: la corrente si divide su due corsie.",
+                  "zone": "center-bottom",
+                  "badge": "2 corsie",
+                  "img": "./assets/Breadboard.png"
+                },
+                {
+                  "n": 3,
+                  "title": "Controlla GND e confronta la luce",
+                  "detail": "Collega l'uscita al binario - (GND) con un cavetto. Confronta: in parallelo il LED è più luminoso.",
+                  "zone": "rail-minus",
+                  "badge": "Confronto",
+                  "img": "./assets/LED.png"
+                }
+              ],
+              "schemaType": "resistor-lanes"
+            }
+          },
+          "check": {
+            "q": "Con due resistenze uguali, dove il LED fa più luce?",
+            "options": [
+              "In parallelo (corsie affiancate)",
+              "In serie (fila indiana)",
+              "È sempre identico"
+            ],
+            "answer": 0
+          },
+          "extras": [],
+          "code": null
+        },
+        {
+          "id": "L1-4",
+          "order": 4,
+          "slug": "semaforo-a-tempo",
+          "title": "Livello 4 · Il semaforo (3 LED + codice)",
           "durationMinutes": 20,
           "mode": "full",
           "hasCode": true,
@@ -329,42 +490,64 @@
             "breadboard",
             "wires"
           ],
-          "concept": "Con 3 pin digitali costruisci una sequenza a tempo.",
-          "diagram": "Pin 8=Verde · Pin 9=Giallo · Pin 10=Rosso → GND",
-          "animation": {
-            "type": "traffic-light-sim",
-            "caption": "Sincronizza verde, giallo e rosso."
+          "activity": {
+            "title": "Monta 3 LED con resistenze e GND comune, poi carica il codice",
+            "instruction": "Segui i passi 0–3 a USB staccata, fai partire la simulazione del semaforo e poi spedisci il codice con Arduino IDE.",
+            "animation": {
+              "type": "step-carousel",
+              "baseImage": "./assets/Breadboard.png",
+              "caption": "Tutti e 3 i LED condividono la stessa strada GND (-), ma ognuno ha la sua resistenza e il suo pin (8, 9, 10).",
+              "interactiveTraffic": true,
+              "steps": [
+                {
+                  "n": 0,
+                  "title": "USB staccata e GND comune pronto",
+                  "detail": "Collega un cavetto da GND di Arduino alla fila - della breadboard: servirà a tutti e 3 i LED.",
+                  "zone": "rail-minus",
+                  "badge": "GND comune",
+                  "img": "./assets/Breadboard.png"
+                },
+                {
+                  "n": 1,
+                  "title": "Monta i 3 LED (Verde, Giallo, Rosso)",
+                  "detail": "Infila i 3 LED su colonne separate (gamba lunga a destra/sinistra uguale per tutti). Ogni gamba corta va a una resistenza da 1kΩ verso -.",
+                  "zone": "center-top",
+                  "badge": "3 LED + 3 freni",
+                  "img": "./assets/LED.png"
+                },
+                {
+                  "n": 2,
+                  "title": "Collega i cavetti ai pin 8, 9 e 10",
+                  "detail": "Porta un cavetto dalla gamba lunga del Verde al pin 8, del Giallo al pin 9 e del Rosso al pin 10.",
+                  "zone": "center-bottom",
+                  "badge": "Pin 8 · 9 · 10",
+                  "img": "./assets/Arduino.png"
+                },
+                {
+                  "n": 3,
+                  "title": "Controlla e carica il codice",
+                  "detail": "Verifica che nessun cavo tocchi due file diverse, collega l'USB e premi Carica (→). Guarda il ciclo Verde → Giallo → Rosso!",
+                  "zone": "none",
+                  "badge": "Pronto!",
+                  "img": "./assets/Breadboard.png"
+                }
+              ],
+              "schemaType": "traffic-light"
+            }
           },
-          "build": {
-            "goldenRule": "Ogni LED ha la sua resistenza.",
-            "steps": [
-              "Collega 3 LED ai pin 8, 9, 10.",
-              "Carica il codice del semaforo."
-            ]
-          },
-          "test": {
-            "expectedResult": "I 3 LED si alternano come un semaforo."
-          },
-          "challenge": "Crea la modalità notte con il giallo che lampeggia.",
           "check": {
-            "q": "Perché ogni LED del semaforo ha bisogno della propria resistenza?",
+            "q": "Quale parte del circuito condividono i 3 LED del semaforo?",
             "options": [
-              "Perché LED di colori diversi vanno protetti singolarmente",
-              "Per risparmiare cavi GND",
-              "Perché il pin 10 non ha corrente"
+              "Il ritorno verso GND (-)",
+              "Il numero di pin (tutti sul 10)",
+              "Niente, serve un computer per LED"
             ],
             "answer": 0
           },
           "extras": [],
-          "troubleshooting": [
-            {
-              "issue": "Colori invertiti",
-              "fix": "Scambia i numeri dei pin nel codice o i cavetti."
-            }
-          ],
           "code": {
             "language": "cpp",
-            "snippet": "void setup() {\n  pinMode(8, OUTPUT);\n  pinMode(9, OUTPUT);\n  pinMode(10, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(8, HIGH);\n  delay(2000);\n  digitalWrite(8, LOW);\n  digitalWrite(9, HIGH);\n  delay(800);\n  digitalWrite(9, LOW);\n  digitalWrite(10, HIGH);\n  delay(2000);\n  digitalWrite(10, LOW);\n}"
+            "snippet": "void setup() {\n  pinMode(8, OUTPUT);  // Verde\n  pinMode(9, OUTPUT);  // Giallo\n  pinMode(10, OUTPUT); // Rosso\n}\n\nvoid loop() {\n  digitalWrite(8, HIGH);  delay(2000); digitalWrite(8, LOW);\n  digitalWrite(9, HIGH);  delay(800);  digitalWrite(9, LOW);\n  digitalWrite(10, HIGH); delay(2000); digitalWrite(10, LOW);\n}"
           }
         }
       ]
@@ -376,22 +559,19 @@
       "name": "M2 · Mondo Manopola",
       "worldKey": "pot",
       "image": "./assets/Mondo_2.png",
-      "note": "Potenziometro, ingresso analogico A0, map() e dimmer.",
+      "note": "Gira il cursore e leggi i numeri da 0 a 1023.",
       "badge": {
         "id": "badge-knob",
         "label": "Domatore di Manopole"
       },
-      "themeColor": "#f4a261",
-      "summary": "Regola la luce a mano e poi leggila con Arduino.",
       "lessons": [
         {
           "id": "L2-1",
-          "legacyId": "pot-1",
           "order": 1,
-          "slug": "dimmer-senza-codice",
-          "title": "Dimmer senza codice",
+          "slug": "dimmer-a-mano",
+          "title": "Livello 1 · Dimmer a mano",
           "durationMinutes": 10,
-          "mode": "guided",
+          "mode": "interactive-knob",
           "hasCode": false,
           "components": [
             "potentiometer",
@@ -400,47 +580,32 @@
             "breadboard",
             "wires"
           ],
-          "concept": "Ruotando la manopola cambi quanta energia arriva al LED.",
-          "diagram": "Esterni: 5V e GND  |  Centro: segnale verso LED",
-          "animation": {
-            "type": "knob-brightness",
-            "caption": "Ruota la manopola per variare l'alone."
+          "activity": {
+            "title": "Trascina la manopola e regola la luminosità del LED",
+            "instruction": "Muovi il cursore da 0 a 1023 nell'animazione: guarda come cambia la luce senza scrivere codice.",
+            "animation": {
+              "type": "knob-slider",
+              "caption": "Trascina il cursore per variare il LED.",
+              "optionalMedia": "./assets/animations/L2-1-knob.webm"
+            }
           },
-          "build": {
-            "goldenRule": "Usa i due piedini esterni per il percorso e il centrale per l'uscita.",
-            "steps": [
-              "Collega il potenziometro sulla breadboard.",
-              "Ruota da un finecorsa all'altro."
-            ]
-          },
-          "test": {
-            "expectedResult": "La luce sfuma in modo continuo."
-          },
-          "challenge": "Trova il punto esatto in cui il LED è a metà luminosità.",
           "check": {
-            "q": "Quale piedino del potenziometro porta il segnale che cambia?",
+            "q": "Quale piedino della manopola cambia valore quando ruoti?",
             "options": [
-              "Quello centrale",
-              "Sempre quello a sinistra",
-              "Non serve collegarlo"
+              "Il piedino centrale",
+              "Sempre il bordo sinistro",
+              "Nessuno"
             ],
             "answer": 0
           },
           "extras": [],
-          "troubleshooting": [
-            {
-              "issue": "Non varia",
-              "fix": "Controlla che il pin centrale sia collegato."
-            }
-          ],
           "code": null
         },
         {
           "id": "L2-2",
-          "legacyId": "pot-2",
           "order": 2,
           "slug": "occhi-sul-numero",
-          "title": "Occhi sul numero (0–1023)",
+          "title": "Livello 2 · Numeri da 0 a 1023",
           "durationMinutes": 15,
           "mode": "full",
           "hasCode": true,
@@ -451,25 +616,17 @@
             "resistor",
             "wires"
           ],
-          "concept": "Arduino trasforma la posizione della manopola in un numero da 0 a 1023.",
-          "diagram": "5V ── [Pot] ── GND   |   Centro ── A0",
-          "animation": {
-            "type": "analog-meter",
-            "caption": "Collega il cursore a 0..1023 e al ritmo."
+          "activity": {
+            "title": "Collega la manopola ad A0 e leggi i numeri nel Monitor Seriale",
+            "instruction": "Usa l'animazione per collegare il centro ad A0, poi carica lo sketch e gira la manopola.",
+            "animation": {
+              "type": "analog-readout",
+              "caption": "Simulazione del valore analogRead(A0).",
+              "optionalMedia": "./assets/animations/L2-2-analog.webm"
+            }
           },
-          "build": {
-            "goldenRule": "Piedini esterni a 5V e GND, centrale su A0.",
-            "steps": [
-              "Collega il potenziometro ad A0.",
-              "Apri il Monitor Seriale e ruota."
-            ]
-          },
-          "test": {
-            "expectedResult": "I numeri salgono e scendono sullo schermo."
-          },
-          "challenge": "Usa il numero per cambiare la velocità di lampeggio del LED.",
           "check": {
-            "q": "Che valore massimo restituisce analogRead(A0) su Arduino R3?",
+            "q": "Qual è il valore massimo di analogRead(A0)?",
             "options": [
               "1023",
               "255",
@@ -478,12 +635,6 @@
             "answer": 0
           },
           "extras": [],
-          "troubleshooting": [
-            {
-              "issue": "Numeri fissi a 0",
-              "fix": "Verifica il cavo su 5V e il collegamento su A0."
-            }
-          ],
           "code": {
             "language": "cpp",
             "snippet": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int v = analogRead(A0);\n  Serial.println(v);\n  delay(150);\n}"
@@ -498,20 +649,17 @@
       "name": "M3 · Mondo Suono",
       "worldKey": "sound",
       "image": "./assets/Mondo_3.png",
-      "note": "Speaker passivo, frequenze tone(), melodie e synth a manopola.",
+      "note": "Frequenze, onde e mini-melodie.",
       "badge": {
         "id": "badge-sound",
         "label": "Direttore d'Orchestra"
       },
-      "themeColor": "#457b9d",
-      "summary": "Frequenze, onde e una mini-melodia.",
       "lessons": [
         {
           "id": "L3-1",
-          "legacyId": "snd-1",
           "order": 1,
           "slug": "onde-acuti-e-gravi",
-          "title": "Onde, acuti e gravi",
+          "title": "Livello 1 · Onde acute e gravi",
           "durationMinutes": 12,
           "mode": "full",
           "hasCode": true,
@@ -520,39 +668,25 @@
             "speaker",
             "wires"
           ],
-          "concept": "Più vibrazioni al secondo = suono più acuto.",
-          "diagram": "Pin 6 ── [Speaker passivo] ── GND",
-          "animation": {
-            "type": "wave-oscilloscope",
-            "caption": "Aumenta la frequenza e guarda l'onda stringersi."
+          "activity": {
+            "title": "Ascolta e guarda l'onda che si stringe quando sale la frequenza",
+            "instruction": "Prova due note nell'animazione (440 Hz e 880 Hz), poi carica il codice sullo speaker al pin 6.",
+            "animation": {
+              "type": "wave-pitch",
+              "caption": "Confronta onde gravi e acute.",
+              "optionalMedia": "./assets/animations/L3-1-wave.webm"
+            }
           },
-          "build": {
-            "goldenRule": "Usa pause brevi per non stancare le orecchie.",
-            "steps": [
-              "Collega lo speaker passivo a un pin digitale e GND.",
-              "Carica il codice."
-            ]
-          },
-          "test": {
-            "expectedResult": "Senti due note diverse in sequenza."
-          },
-          "challenge": "Prova a trovare la nota più grave che riesci a sentire.",
           "check": {
-            "q": "Cosa significa una frequenza più alta (es. 880 Hz vs 440 Hz)?",
+            "q": "Se la frequenza sale, il suono diventa...",
             "options": [
-              "Il suono è più acuto",
-              "Il suono è più lungo",
-              "Il cavo è più corto"
+              "Più acuto",
+              "Più grave",
+              "Più lungo"
             ],
             "answer": 0
           },
           "extras": [],
-          "troubleshooting": [
-            {
-              "issue": "Nessun suono",
-              "fix": "Controlla che il pin nel codice corrisponda al cavetto."
-            }
-          ],
           "code": {
             "language": "cpp",
             "snippet": "void setup() {\n  tone(6, 440, 300);\n  delay(400);\n  tone(6, 880, 300);\n}\n\nvoid loop() {}"
@@ -560,10 +694,9 @@
         },
         {
           "id": "L3-2",
-          "legacyId": "snd-2",
           "order": 2,
-          "slug": "sirena-e-mini-melodia",
-          "title": "Sirena e mini-melodia",
+          "slug": "sirena-e-melodia",
+          "title": "Livello 2 · Mini-melodia",
           "durationMinutes": 18,
           "mode": "full",
           "hasCode": true,
@@ -573,39 +706,25 @@
             "potentiometer",
             "wires"
           ],
-          "concept": "Puoi suonare a tempo combinando note e pause.",
-          "diagram": "Pin 6 ── [Speaker passivo] ── GND  |  A0 = manopola",
-          "animation": {
-            "type": "note-sequencer",
-            "caption": "Segui il ritmo delle note."
+          "activity": {
+            "title": "Segui i battiti delle note e suona la sequenza",
+            "instruction": "Guarda i 4 colpi nell'animazione, poi prova a cambiare i numeri nell'array notes[].",
+            "animation": {
+              "type": "note-bars",
+              "caption": "Sequenza ritmica delle note.",
+              "optionalMedia": "./assets/animations/L3-2-melody.webm"
+            }
           },
-          "build": {
-            "goldenRule": "Alterna note e delay per creare il ritmo.",
-            "steps": [
-              "Mantieni lo speaker collegato.",
-              "Aggiungi una breve melodia."
-            ]
-          },
-          "test": {
-            "expectedResult": "Si sente una mini-melodia riconoscibile."
-          },
-          "challenge": "Collega la manopola per trasformarla in una sirena.",
           "check": {
             "q": "A cosa serve noTone(6)?",
             "options": [
-              "A fermare il suono sul pin 6",
-              "A cambiare volume",
+              "A fermare il suono",
+              "A cambiare colore",
               "A salvare il file"
             ],
             "answer": 0
           },
           "extras": [],
-          "troubleshooting": [
-            {
-              "issue": "Suono gracchiante",
-              "fix": "Accorcia la durata delle note o aggiungi un piccolo delay."
-            }
-          ],
           "code": {
             "language": "cpp",
             "snippet": "int notes[] = {659, 659, 659, 784};\nvoid setup() {\n  for (int i = 0; i < 4; i++) {\n    tone(6, notes[i], 250);\n    delay(320);\n  }\n  noTone(6);\n}\n\nvoid loop() {}"
@@ -620,20 +739,17 @@
       "name": "M4 · Mondo Motore",
       "worldKey": "motor",
       "image": "./assets/Mondo_4.png",
-      "note": "MOSFET come interruttore, GND in comune e ventola a velocità.",
+      "note": "Cancello MOSFET, velocità e verso di rotazione.",
       "badge": {
         "id": "badge-motor",
         "label": "Pilota di Motori"
       },
-      "themeColor": "#e76f51",
-      "summary": "Usa il MOSFET per dare potenza e controlla la rotazione.",
       "lessons": [
         {
           "id": "L4-1",
-          "legacyId": "mot-1",
           "order": 1,
-          "slug": "cancello-potente-mosfet",
-          "title": "Il cancello potente (MOSFET)",
+          "slug": "cancello-mosfet",
+          "title": "Livello 1 · Il cancello MOSFET",
           "durationMinutes": 15,
           "mode": "full",
           "hasCode": true,
@@ -643,39 +759,25 @@
             "dc-motor",
             "wires"
           ],
-          "concept": "Il MOSFET apre e chiude un passaggio forte senza affaticare Arduino.",
-          "diagram": "Pin 9 (PWM) ── Gate MOSFET  |  Motore su Drain",
-          "animation": {
-            "type": "mosfet-gate",
-            "caption": "Il segnale apre il cancello verso il motore."
+          "activity": {
+            "title": "Apri il cancello PWM per far girare il motore",
+            "instruction": "Fai controllare il circuito a un adulto prima di dare corrente, poi prova le 3 velocità.",
+            "animation": {
+              "type": "mosfet-gate",
+              "caption": "Il segnale apre il passaggio verso il motore.",
+              "optionalMedia": "./assets/animations/L4-1-mosfet.webm"
+            }
           },
-          "build": {
-            "goldenRule": "Fai controllare il circuito all'adulto prima di dare alimentazione.",
-            "steps": [
-              "Collega il comando del MOSFET a un pin PWM.",
-              "Collega il motore."
-            ]
-          },
-          "test": {
-            "expectedResult": "Il motore parte e si ferma a comando."
-          },
-          "challenge": "Crea 3 marce: piano, medio e forte.",
           "check": {
-            "q": "Perché usiamo un MOSFET con il motore?",
+            "q": "Perché usiamo il MOSFET con il motore?",
             "options": [
-              "Per far passare più potenza in sicurezza",
+              "Per gestire più potenza in sicurezza",
               "Per cambiare colore al LED",
               "Per sostituire l'USB"
             ],
             "answer": 0
           },
           "extras": [],
-          "troubleshooting": [
-            {
-              "issue": "Il motore non gira",
-              "fix": "Verifica i collegamenti del MOSFET e l'alimentazione."
-            }
-          ],
           "code": {
             "language": "cpp",
             "snippet": "void setup() {\n  pinMode(9, OUTPUT);\n}\n\nvoid loop() {\n  analogWrite(9, 140);\n  delay(1500);\n  analogWrite(9, 255);\n  delay(1500);\n  analogWrite(9, 0);\n  delay(1500);\n}"
@@ -683,51 +785,36 @@
         },
         {
           "id": "L4-2",
-          "legacyId": "mot-2",
           "order": 2,
-          "slug": "verso-di-rotazione",
-          "title": "Verso di rotazione",
+          "slug": "verso-rotazione",
+          "title": "Livello 2 · Verso di rotazione",
           "durationMinutes": 12,
-          "mode": "guided",
+          "mode": "interactive-spin",
           "hasCode": false,
           "components": [
             "dc-motor",
             "mosfet",
             "wires"
           ],
-          "concept": "Invertendo i due poli del motore cambia il verso; per farlo da codice serve un ponte H.",
-          "diagram": "Batteria (-) ── GND Arduino ── Source MOSFET",
-          "animation": {
-            "type": "motor-direction",
-            "caption": "Scambia i due fili per invertire il giro."
+          "activity": {
+            "title": "Scambia i due poli nell'animazione per invertire il giro",
+            "instruction": "Ferma sempre il motore prima di toccare i fili, poi osserva come cambia la freccia di rotazione.",
+            "animation": {
+              "type": "motor-spin",
+              "caption": "Tocca per invertire i due fili del motore.",
+              "optionalMedia": "./assets/animations/L4-2-spin.webm"
+            }
           },
-          "build": {
-            "goldenRule": "Ferma sempre il motore prima di toccare i cavetti.",
-            "steps": [
-              "Osserva in che verso gira.",
-              "Scambia i due cavi del motore e riprova."
-            ]
-          },
-          "test": {
-            "expectedResult": "Il motore gira nel senso opposto."
-          },
-          "challenge": "Segna una freccia con un pezzetto di nastro sull'alberino.",
           "check": {
-            "q": "Se il motore gira sempre uguale dopo il cambio, cosa controlli?",
+            "q": "Se il motore gira ancora nello stesso verso, cosa controlli?",
             "options": [
               "Di aver scambiato entrambi i capi del motore",
-              "Il colore del testo nell'IDE",
+              "Il font dell'IDE",
               "La luminosità del monitor"
             ],
             "answer": 0
           },
           "extras": [],
-          "troubleshooting": [
-            {
-              "issue": "Gira sempre uguale",
-              "fix": "Controlla di aver scambiato entrambi i capi del motore."
-            }
-          ],
           "code": null
         }
       ]
@@ -748,7 +835,7 @@
           },
           {
             "id": "b",
-            "text": "A registrare musica MP3"
+            "text": "A registrare MP3"
           },
           {
             "id": "c",
@@ -756,33 +843,33 @@
           }
         ],
         "correctOptionId": "a",
-        "explanation": "Ha file di fori collegati sotto la plastica per provare circuiti in fretta."
+        "explanation": "Ha fori collegati sotto la plastica."
       },
       {
         "id": "q2",
         "islandId": "island-1",
-        "prompt": "Cosa succede se metti due resistenze in parallelo rispetto a una in serie?",
+        "prompt": "Due resistenze in parallelo rispetto a una in serie...",
         "options": [
           {
             "id": "a",
-            "text": "Passa più energia e il LED brilla di più"
+            "text": "Fanno brillare di più il LED"
           },
           {
             "id": "b",
-            "text": "Il LED si rompe sempre"
+            "text": "Rompono sempre il LED"
           },
           {
             "id": "c",
-            "text": "Non cambia mai nulla"
+            "text": "Non cambiano nulla"
           }
         ],
         "correctOptionId": "a",
-        "explanation": "In parallelo ci sono più corsie per la corrente."
+        "explanation": "Più corsie = più corrente."
       },
       {
         "id": "q3",
         "islandId": "island-2",
-        "prompt": "Quale intervallo legge analogRead su Arduino?",
+        "prompt": "Quale intervallo legge analogRead?",
         "options": [
           {
             "id": "a",
@@ -798,49 +885,49 @@
           }
         ],
         "correctOptionId": "b",
-        "explanation": "La lettura analogica va da 0 a 1023."
+        "explanation": "Va da 0 a 1023."
       },
       {
         "id": "q4",
         "islandId": "island-3",
-        "prompt": "Se aumenti la frequenza di tone(), il suono diventa...",
+        "prompt": "Frequenza più alta in tone() significa...",
         "options": [
           {
             "id": "a",
-            "text": "Più acuto"
+            "text": "Suono più acuto"
           },
           {
             "id": "b",
-            "text": "Più grave"
+            "text": "Suono più grave"
           },
           {
             "id": "c",
-            "text": "Silenzioso"
+            "text": "Silenzio"
           }
         ],
         "correctOptionId": "a",
-        "explanation": "Più vibrazioni al secondo corrispondono a un suono più acuto."
+        "explanation": "Più vibrazioni al secondo = più acuto."
       },
       {
         "id": "q5",
         "islandId": "island-4",
-        "prompt": "Perché usiamo un MOSFET con il motore?",
+        "prompt": "A cosa serve il MOSFET col motore?",
         "options": [
           {
             "id": "a",
-            "text": "Per far passare più potenza in sicurezza"
+            "text": "A pilotare più potenza in sicurezza"
           },
           {
             "id": "b",
-            "text": "Per cambiare il colore del LED"
+            "text": "A cambiare colore al LED"
           },
           {
             "id": "c",
-            "text": "Per sostituire il cavo USB"
+            "text": "A sostituire l'USB"
           }
         ],
         "correctOptionId": "a",
-        "explanation": "Agisce come un cancello controllato da Arduino."
+        "explanation": "Agisce come un cancello."
       }
     ]
   }

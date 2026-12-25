@@ -21,10 +21,8 @@
   </header>
 
   <main class="stage">
-    <!-- Schermata 1: Benvenuto -->
     <section id="view-welcome" class="view welcome-card">
       <div class="hero-strip" aria-hidden="true">
-        <img src="./assets/Mondo_0.png" alt="" />
         <img src="./assets/Mondo_1.png" alt="" />
         <img src="./assets/Mondo_2.png" alt="" />
         <img src="./assets/Mondo_3.png" alt="" />
@@ -35,7 +33,6 @@
       <button type="button" id="btn-start" class="cta-btn">Iniziamo</button>
     </section>
 
-    <!-- Schermata 2: Mappa delle Isole -->
     <section id="view-worlds" class="view">
       <div class="section-head">
         <h2>Mappa delle Isole</h2>
@@ -52,7 +49,6 @@
       </div>
     </section>
 
-    <!-- Schermata 3: Strada del Mondo (collezione di bottoni) -->
     <section id="view-world" class="view">
       <div class="section-head">
         <button type="button" id="btn-back-worlds" class="ghost-btn">← Isole</button>
@@ -71,7 +67,6 @@
       <div id="road-stage" class="road-stage"></div>
     </section>
 
-    <!-- Schermata 4: Pagina Attività dedicata -->
     <section id="view-activity" class="view">
       <div class="section-head activity-head">
         <button type="button" id="btn-back-road" class="ghost-btn">← Strada</button>
@@ -82,11 +77,10 @@
         </div>
       </div>
 
-      <div id="activity-body" class="activity-grid"></div>
+      <div id="activity-body" class="activity-stack"></div>
     </section>
   </main>
 
-  <!-- Zaino (Cheat Sheet) -->
   <dialog id="backpack-dialog" class="backpack-dialog">
     <div class="modal-head">
       <h2>🎒 Zaino dei Pezzi</h2>
@@ -96,20 +90,21 @@
     <div id="backpack-list" class="backpack-grid"></div>
   </dialog>
 
-  <!-- Guida rapida Arduino IDE -->
   <dialog id="ide-dialog" class="backpack-dialog">
     <div class="modal-head">
-      <h2>💻 Come installare e usare Arduino IDE</h2>
+      <h2>💻 Guida veloce Arduino IDE</h2>
       <button type="button" id="btn-close-ide" class="icon-btn" aria-label="Chiudi">✕</button>
     </div>
     <ol class="ide-steps">
-      <li>Scarica e installa <strong>Arduino IDE</strong> sul computer.</li>
-      <li>Collega <strong>Arduino R3</strong> con un cavo USB dati.</li>
-      <li>In alto scegli scheda <strong>Arduino Uno</strong> e la porta (<code>COM</code> o <code>/dev/ttyACM*</code>).</li>
-      <li>Incolla il codice della missione e premi la freccia <strong>Carica</strong>.</li>
+      <li>Scarica <strong>Arduino IDE</strong> dal sito ufficiale (chiedi a un adulto se serve).</li>
+      <li>Collega <strong>Arduino R3</strong> con un <strong>cavo USB dati</strong>.</li>
+      <li>In alto scegli <strong>Arduino Uno</strong> e la <strong>porta</strong> (<code>COM</code> o <code>usbmodem</code>).</li>
+      <li>Incolla il codice e premi la freccia <strong>Carica (→)</strong>.</li>
     </ol>
   </dialog>
 
+  <script src="./breadboard-touch.js" defer></script>
+  <script src="./tinkercad-schemas.js" defer></script>
   <script src="./app.js" defer></script>
 </body>
 </html>
