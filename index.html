@@ -3,714 +3,86 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Arduino Lab 9–10 · Mappa Interattiva</title>
-  <style>
-    :root {
-      --bg: #f4f6fb;
-      --surface: #ffffff;
-      --surface-2: #eef2f8;
-      --ink: #162033;
-      --muted: #526079;
-      --accent: #0b7285;
-      --accent-ink: #ffffff;
-      --warn-bg: #fff4e6;
-      --warn-border: #f59f00;
-      --ok-bg: #ebfbee;
-      --ok-border: #2f9e44;
-      --border: #d5dfed;
-      --radius: 14px;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-      line-height: 1.45;
-    }
-
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12px 18px;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .badge {
-      display: grid;
-      place-items: center;
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
-      background: var(--accent);
-      color: var(--accent-ink);
-      font-weight: 800;
-      font-size: 0.95rem;
-    }
-
-    .brand small {
-      display: block;
-      color: var(--muted);
-    }
-
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    button {
-      font: inherit;
-      min-height: 40px;
-      padding: 8px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--ink);
-      cursor: pointer;
-      font-weight: 600;
-    }
-
-    button.primary {
-      background: var(--accent);
-      color: var(--accent-ink);
-      border-color: var(--accent);
-    }
-
-    button.ghost {
-      background: transparent;
-    }
-
-    .pill {
-      padding: 7px 12px;
-      border-radius: 999px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      font-weight: 700;
-      font-size: 0.9rem;
-    }
-
-    .container {
-      max-width: 1240px;
-      margin: 0 auto;
-      padding: 16px;
-      display: grid;
-      gap: 16px;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-    }
-
-    .cheat-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 10px;
-      margin-top: 10px;
-    }
-
-    .part-tile {
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      border-radius: 12px;
-      padding: 10px 12px;
-    }
-
-    .part-tile strong {
-      display: block;
-      font-size: 0.95rem;
-    }
-
-    .part-tile small {
-      color: var(--muted);
-      display: block;
-      margin-top: 3px;
-    }
-
-    .layout {
-      display: grid;
-      grid-template-columns: minmax(290px, 1.05fr) minmax(320px, 1.2fr);
-      gap: 16px;
-      align-items: start;
-    }
-
-    @media (max-width: 900px) {
-      .layout { grid-template-columns: 1fr; }
-    }
-
-    .world-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-      margin-top: 12px;
-    }
-
-    .world-card {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      background: var(--bg);
-    }
-
-    .world-card h3 {
-      margin: 0 0 8px;
-      font-size: 1rem;
-    }
-
-    .level-btn {
-      width: 100%;
-      text-align: left;
-      margin-top: 8px;
-      padding: 10px 12px;
-      min-height: 46px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .level-btn.active {
-      border-color: var(--accent);
-      outline: 2px solid color-mix(in srgb, var(--accent) 25%, transparent);
-      background: var(--surface);
-    }
-
-    .tag {
-      font-size: 0.76rem;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      white-space: nowrap;
-    }
-
-    .step-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin: 12px 0;
-    }
-
-    .step-tabs button.active {
-      background: var(--accent);
-      color: var(--accent-ink);
-      border-color: var(--accent);
-    }
-
-    .notice {
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--warn-border);
-      background: var(--warn-bg);
-      font-size: 0.92rem;
-      margin: 10px 0;
-    }
-
-    .notice.ok {
-      border-color: var(--ok-border);
-      background: var(--ok-bg);
-    }
-
-    .choices {
-      display: grid;
-      gap: 8px;
-      margin: 10px 0;
-    }
-
-    pre {
-      margin: 10px 0;
-      padding: 12px;
-      border-radius: 10px;
-      background: #0f172a;
-      color: #e2e8f0;
-      overflow-x: auto;
-      font-size: 0.86rem;
-    }
-
-    .blank-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      margin: 10px 0;
-    }
-
-    input[type="text"], select {
-      font: inherit;
-      padding: 8px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-    }
-
-    dialog.modal {
-      width: min(640px, 94vw);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      background: var(--surface);
-      color: var(--ink);
-    }
-
-    dialog::backdrop {
-      background: rgba(15, 23, 42, 0.5);
-    }
-
-    .modal-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .sim-box {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      background: var(--bg);
-      margin-top: 8px;
-    }
-
-    .led-demo {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      border: 2px solid #334155;
-      background: #94a3b8;
-      transition: transform 0.15s, box-shadow 0.15s;
-    }
-
-    @media print {
-      .topbar, .actions, .step-tabs, .choices, button { display: none !important; }
-      body { background: #fff; }
-    }
-  </style>
+  <title>Super Arduino Bros · Lab 9–10</title>
+  <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">
-      <span class="badge">R3</span>
-      <div>
-        <strong>Arduino Lab 9–10</strong>
-        <small>Mappa libera · 4 Mondi · Italiano</small>
-      </div>
+    <div class="brand-wrap">
+      <button type="button" id="btn-home" class="icon-btn" aria-label="Torna all'inizio">🏠</button>
+      <span class="brand-title">Super Arduino Bros</span>
     </div>
-    <div class="actions">
-      <button type="button" id="btn-campo-base">Campo Base (IDE &amp; Regole)</button>
-      <span id="progress-pill" class="pill">0 / 8 stelle</span>
-      <button type="button" id="btn-print" class="ghost">Stampa / PDF</button>
-      <button type="button" id="btn-reset" class="ghost">Reset</button>
+    <div class="topbar-right">
+      <span id="stars-pill" class="stars-pill">⭐ 0</span>
+      <button type="button" id="btn-backpack" class="backpack-btn" aria-label="Apri lo Zaino dei pezzi">
+        🎒 Zaino
+      </button>
     </div>
   </header>
 
-  <main class="container">
-    <section class="card" aria-label="Scheda Componenti">
-      <h2 style="margin:0 0 4px;">Scheda Componenti del Kit (Cheat Sheet)</h2>
-      <p style="margin:0;color:var(--muted);">Controlla i pezzi prima di iniziare: i LED sono dimmerati in sicurezza con resistenze da <strong>1 kΩ</strong>.</p>
-      <div id="cheat-grid" class="cheat-grid"></div>
+  <main class="stage">
+    <!-- Schermata 1: Benvenuto -->
+    <section id="view-welcome" class="view active welcome-card">
+      <div class="hero-strip" aria-hidden="true">
+        <img src="./assets/Mondo_1.png" alt="" />
+        <img src="./assets/Mondo_2.png" alt="" />
+        <img src="./assets/Mondo_3.png" alt="" />
+        <img src="./assets/Mondo_4.png" alt="" />
+      </div>
+      <h1>Pronti a saltare tra le isole?</h1>
+      <p class="lead">4 isole volanti, 1 zaino pieno di pezzi e tantissimi esperimenti da provare.</p>
+      <button type="button" id="btn-start" class="cta-btn">Iniziamo</button>
     </section>
 
-    <div class="layout">
-      <section class="card" aria-label="Mappa dei Mondi">
-        <h2 style="margin:0 0 4px;">Mappa dei Mondi</h2>
-        <p style="margin:0;color:var(--muted);">Ordine libero: scegli qualsiasi livello. I Boss hanno un pezzo di codice da completare.</p>
-        <div id="world-grid" class="world-grid"></div>
-      </section>
+    <!-- Schermata 2: Mappa dei 4 Mondi collegati -->
+    <section id="view-worlds" class="view">
+      <div class="section-head">
+        <h2>Mappa delle Isole</h2>
+        <button type="button" id="btn-reset" class="ghost-btn">Ricomincia</button>
+      </div>
 
-      <aside id="level-panel" class="card" aria-live="polite">
-        <p style="color:var(--muted);margin:0;">Seleziona un livello sulla mappa per iniziare.</p>
-      </aside>
-    </div>
+      <div class="map-stage">
+        <svg class="trail-svg" viewBox="0 0 1000 520" preserveAspectRatio="none" aria-hidden="true">
+          <path
+            class="trail-dash"
+            d="M 190 155 C 380 155, 420 155, 760 155 C 860 155, 860 365, 760 365 C 540 365, 460 365, 220 365"
+          />
+        </svg>
+        <div id="worlds-grid" class="worlds-grid"></div>
+      </div>
+    </section>
+
+    <!-- Schermata 3: Livelli del Mondo -->
+    <section id="view-world" class="view">
+      <div class="section-head">
+        <button type="button" id="btn-back-worlds" class="ghost-btn">← Mappa</button>
+        <h2 id="world-heading">Mondo</h2>
+      </div>
+
+      <div class="world-banner">
+        <img id="world-banner-img" src="./assets/Mondo_1.png" alt="" />
+        <div>
+          <strong id="world-banner-title">Mondo LED</strong>
+          <p id="world-banner-note" class="muted" style="margin:4px 0 0;"></p>
+        </div>
+      </div>
+
+      <div id="levels-bar" class="levels-bar"></div>
+      <div id="level-card" class="card"></div>
+    </section>
   </main>
 
-  <dialog id="campo-base-dialog" class="modal">
+  <!-- Zaino (Cheat Sheet) -->
+  <dialog id="backpack-dialog" class="backpack-dialog">
     <div class="modal-head">
-      <h2 style="margin:0;">Campo Base: Arduino IDE &amp; Regole d'Oro</h2>
-      <button type="button" id="close-campo-base" aria-label="Chiudi">✕</button>
+      <h2>🎒 Zaino dei Pezzi</h2>
+      <button type="button" id="btn-close-backpack" class="icon-btn" aria-label="Chiudi">✕</button>
     </div>
-    <ol style="padding-left:20px;">
-      <li>Installa <strong>Arduino IDE</strong> su PC/Mac e collega Arduino R3 con cavo USB.</li>
-      <li>Seleziona scheda <strong>Arduino Uno</strong> e la porta (<code>COM</code> o <code>/dev/ttyACM*</code>).</li>
-      <li><strong>Regola d'oro:</strong> non collegare mai <code>5V</code> direttamente a <code>GND</code>.</li>
-      <li><strong>LED:</strong> gamba lunga (+) verso resistenza <code>1 kΩ</code> e pin; gamba corta (-) verso <code>GND</code>.</li>
-      <li><strong>Motore + MOSFET:</strong> controlla la sigla sul MOSFET prima di cablare e usa <strong>GND in comune</strong> se aggiungi una batteria esterna.</li>
-    </ol>
+    <p class="muted">Tocca un pezzo per ricordare a cosa serve. Regola d'oro: mai collegare 5V a GND.</p>
+    <div id="backpack-list" class="backpack-grid"></div>
   </dialog>
 
-  <script>
-    const STORAGE_KEY = "arduino_r3_lab_it_v2";
-
-    const PARTS = [
-      { name: "Arduino R3 + USB", note: "Cervello del kit · 5V e GND" },
-      { name: "10× Resistenze 1 kΩ", note: "Proteggono i LED (luce più dolce)" },
-      { name: "15× LED (R/G/V)", note: "Gamba lunga = + · Gamba corta = GND" },
-      { name: "1× Motore DC", note: "Usa sempre il MOSFET, mai un pin diretto" },
-      { name: "1× Potenziometro", note: "Manopola su A0 · esterni su 5V e GND" },
-      { name: "1× MOSFET", note: "Interruttore potente · verifica sigla pinout" },
-      { name: "1× Speaker passivo", note: "Suoni con tone() su pin digitale" }
-    ];
-
-    const WORLDS = [
-      {
-        id: "led",
-        title: "Mondo 1 · LED",
-        levels: [
-          {
-            id: "led-1",
-            name: "Livello 1: Lampeggio",
-            mode: "full",
-            wiring: "LED verde + 1kΩ su pin 13 → GND",
-            predictQ: "Cosa succede con una resistenza da 1 kΩ rispetto a 220 Ω?",
-            options: ["Il LED è più fioco ma al sicuro", "Si rompe subito", "Non si accende mai"],
-            answer: 0,
-            code: `void setup() {\n  pinMode(13, OUTPUT);\n}\nvoid loop() {\n  digitalWrite(13, HIGH);\n  delay(500);\n  digitalWrite(13, LOW);\n  delay(500);\n}`
-          },
-          {
-            id: "led-2",
-            name: "Boss: Semaforo",
-            mode: "blank",
-            wiring: "Rosso pin 11, Giallo pin 12, Verde pin 13 (ognuno con 1kΩ)",
-            predictQ: "In un semaforo, quale luce resta accesa più a lungo?",
-            options: ["Verde / Rosso", "Solo il giallo", "Tutte insieme"],
-            answer: 0,
-            blankPrompt: "Completa la funzione per accendere il pin 11 (rosso):",
-            blankPlaceholder: "HIGH o LOW",
-            accepted: ["high"],
-            code: `void setup() {\n  pinMode(11, OUTPUT);\n}\nvoid loop() {\n  digitalWrite(11, /* COMPLETA */);\n  delay(2000);\n}`
-          }
-        ]
-      },
-      {
-        id: "pot",
-        title: "Mondo 2 · Manopola",
-        levels: [
-          {
-            id: "pot-1",
-            name: "Livello 1: Lettura A0",
-            mode: "full",
-            wiring: "Centro potenziometro → A0 · lati → 5V e GND",
-            predictQ: "Che intervallo legge analogRead(A0) su Arduino R3?",
-            options: ["0–1023", "0–10", "0–5"],
-            answer: 0,
-            code: `void setup() {\n  Serial.begin(9600);\n}\nvoid loop() {\n  int valore = analogRead(A0);\n  Serial.println(valore);\n  delay(200);\n}`
-          },
-          {
-            id: "pot-2",
-            name: "Boss: Dimmer LED",
-            mode: "blank",
-            wiring: "Manopola su A0 · LED + 1kΩ su pin 9 (PWM)",
-            predictQ: "Quale funzione regola la luminosità PWM?",
-            options: ["analogWrite()", "pinMode()", "tone()"],
-            answer: 0,
-            blankPrompt: "Quale pin analogico leggi per la manopola?",
-            blankPlaceholder: "es. A0",
-            accepted: ["a0"],
-            code: `void loop() {\n  int v = analogRead(/* COMPLETA */);\n  analogWrite(9, map(v, 0, 1023, 0, 255));\n}`
-          }
-        ]
-      },
-      {
-        id: "sound",
-        title: "Mondo 3 · Suono",
-        levels: [
-          {
-            id: "snd-1",
-            name: "Livello 1: Nota tone()",
-            mode: "full",
-            wiring: "Speaker passivo tra pin 8 e GND",
-            predictQ: "Cosa cambia se aumenti la frequenza in tone(8, freq)?",
-            options: ["Il suono diventa più acuto", "Il volume raddoppia", "Si spegne l'Arduino"],
-            answer: 0,
-            code: `void setup() {\n  tone(8, 440, 400);\n}\nvoid loop() {}`
-          },
-          {
-            id: "snd-2",
-            name: "Boss: Synth a Manopola",
-            mode: "blank",
-            wiring: "Potenziometro su A0 · Speaker su pin 8",
-            predictQ: "A cosa serve map() qui?",
-            options: ["Convertire 0–1023 in frequenze", "Salvare su SD", "Spegnere il USB"],
-            answer: 0,
-            blankPrompt: "Completa il valore minimo in Hz:",
-            blankPlaceholder: "es. 220",
-            accepted: ["220", "200", "262", "440"],
-            code: `void loop() {\n  int freq = map(analogRead(A0), 0, 1023, /* COMPLETA */, 880);\n  tone(8, freq);\n}`
-          }
-        ]
-      },
-      {
-        id: "motor",
-        title: "Mondo 4 · Motore",
-        levels: [
-          {
-            id: "mot-1",
-            name: "Livello 1: MOSFET Sicuro",
-            mode: "full",
-            wiring: "Pin 5 (PWM) → Gate MOSFET · Motore su Drain · GND comune",
-            predictQ: "Perché non alimentare il motore direttamente da un pin?",
-            options: ["Troppa corrente per il pin", "Il motore non gira mai", "Serve il Wi-Fi"],
-            answer: 0,
-            code: `void setup() {\n  pinMode(5, OUTPUT);\n  analogWrite(5, 160);\n}\nvoid loop() {}`
-          },
-          {
-            id: "mot-2",
-            name: "Boss: Ventola Finale",
-            mode: "blank",
-            wiring: "Manopola A0 → velocità MOSFET su pin 5 (batteria + GND comune)",
-            predictQ: "Qual è il limite massimo di analogWrite()?",
-            options: ["255", "1023", "100"],
-            answer: 0,
-            blankPrompt: "Completa il valore massimo PWM:",
-            blankPlaceholder: "0-255",
-            accepted: ["255"],
-            code: `void loop() {\n  int speed = map(analogRead(A0), 0, 1023, 0, /* COMPLETA */);\n  analogWrite(5, speed);\n}`
-          }
-        ]
-      }
-    ];
-
-    const loadState = () => {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { done: {}, activeId: "led-1", tab: "predict" };
-      } catch {
-        return { done: {}, activeId: "led-1", tab: "predict" };
-      }
-    };
-
-    let state = loadState();
-    let audioCtx = null;
-
-    const saveState = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-
-    const findLevel = (id) => {
-      for (const w of WORLDS) {
-        const lvl = w.levels.find(l => l.id === id);
-        if (lvl) return { world: w, level: lvl };
-      }
-      return { world: WORLDS[0], level: WORLDS[0].levels[0] };
-    };
-
-    function renderCheatSheet() {
-      document.getElementById("cheat-grid").innerHTML = PARTS.map(p => `
-        <div class="part-tile">
-          <strong>${p.name}</strong>
-          <small>${p.note}</small>
-        </div>
-      `).join("");
-    }
-
-    function renderMap() {
-      const doneCount = Object.values(state.done).filter(Boolean).length;
-      document.getElementById("progress-pill").textContent = `${doneCount} / 8 stelle`;
-
-      document.getElementById("world-grid").innerHTML = WORLDS.map(w => `
-        <article class="world-card">
-          <h3>${w.title}</h3>
-          ${w.levels.map(lvl => {
-            const star = state.done[lvl.id] ? "★" : "☆";
-            const active = state.activeId === lvl.id ? "active" : "";
-            return `
-              <button type="button" class="level-btn ${active}" data-id="${lvl.id}">
-                <span>${star} ${lvl.name}</span>
-                <span class="tag">${lvl.mode === "blank" ? "Completa" : "Codice"}</span>
-              </button>
-            `;
-          }).join("")}
-        </article>
-      `).join("");
-
-      document.querySelectorAll(".level-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          state.activeId = btn.dataset.id;
-          state.tab = "predict";
-          saveState();
-          renderMap();
-          renderLevelPanel();
-        });
-      });
-    }
-
-    function playBeep(freq = 440) {
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContextClass) return;
-      if (!audioCtx) audioCtx = new AudioContextClass();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.frequency.value = freq;
-      gain.gain.value = 0.08;
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + 0.35);
-    }
-
-    function renderLevelPanel() {
-      const { world, level } = findLevel(state.activeId);
-      const panel = document.getElementById("level-panel");
-      const tabs = [
-        { id: "predict", label: "1. Prevedi" },
-        { id: "sim", label: "2. Simula" },
-        { id: "code", label: "3. Codice" },
-        { id: "bench", label: "4. Banco" }
-      ];
-
-      let bodyHtml = "";
-      if (state.tab === "predict") {
-        bodyHtml = `
-          <p><strong>${level.predictQ}</strong></p>
-          <div class="choices">
-            ${level.options.map((opt, idx) => `
-              <button type="button" class="choice-btn" data-idx="${idx}">${opt}</button>
-            `).join("")}
-          </div>
-          <div id="predict-feedback"></div>
-        `;
-      } else if (state.tab === "sim") {
-        bodyHtml = `
-          <div class="sim-box">
-            <p style="margin-top:0;"><strong>Schema rapido:</strong> ${level.wiring}</p>
-            <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
-              <div id="sim-led" class="led-demo"></div>
-              <label>Intensità / Frequenza: <input id="sim-slider" type="range" min="0" max="100" value="60"></label>
-              ${world.id === "sound" ? `<button type="button" id="btn-beep">Ascolta nota</button>` : ""}
-            </div>
-          </div>
-        `;
-      } else if (state.tab === "code") {
-        bodyHtml = `
-          <pre id="sketch-code">${level.code}</pre>
-          <button type="button" id="btn-copy">Copia sketch</button>
-          ${level.mode === "blank" ? `
-            <div class="blank-row">
-              <label for="blank-input">${level.blankPrompt}</label>
-              <input id="blank-input" type="text" placeholder="${level.blankPlaceholder}" />
-              <button type="button" class="primary" id="btn-check-blank">Verifica</button>
-            </div>
-            <div id="blank-feedback"></div>
-          ` : ""}
-        `;
-      } else {
-        bodyHtml = `
-          <div class="notice"><strong>Cablaggio:</strong> ${level.wiring}</div>
-          <p>Collega l'USB, carica lo sketch dall'IDE e segna il livello come completato quando funziona sul banco.</p>
-          <button type="button" class="primary" id="btn-complete">
-            ${state.done[level.id] ? "Stella già raccolta ✓" : "Segna completato (+1 stella)"}
-          </button>
-        `;
-      }
-
-      panel.innerHTML = `
-        <small style="color:var(--muted);">${world.title}</small>
-        <h2 style="margin:2px 0 8px;">${level.name}</h2>
-        <div class="step-tabs">
-          ${tabs.map(t => `<button type="button" class="${state.tab === t.id ? "active" : ""}" data-tab="${t.id}">${t.label}</button>`).join("")}
-        </div>
-        ${bodyHtml}
-      `;
-
-      panel.querySelectorAll(".step-tabs button").forEach(btn => {
-        btn.addEventListener("click", () => {
-          state.tab = btn.dataset.tab;
-          saveState();
-          renderLevelPanel();
-        });
-      });
-
-      panel.querySelectorAll(".choice-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const ok = Number(btn.dataset.idx) === level.answer;
-          document.getElementById("predict-feedback").innerHTML = ok
-            ? `<div class="notice ok">Esatto! Ora prova la scheda <strong>Simula</strong>.</div>`
-            : `<div class="notice">Quasi! Riprova a pensare a cosa succede nel circuito.</div>`;
-        });
-      });
-
-      const slider = document.getElementById("sim-slider");
-      const led = document.getElementById("sim-led");
-      if (slider && led) {
-        const updateSim = () => {
-          const val = Number(slider.value);
-          const alpha = val / 100;
-          led.style.background = `rgba(11, 114, 133, ${0.15 + alpha * 0.85})`;
-          led.style.transform = `scale(${0.9 + alpha * 0.2})`;
-        };
-        updateSim();
-        slider.addEventListener("input", updateSim);
-      }
-
-      const beepBtn = document.getElementById("btn-beep");
-      if (beepBtn && slider) {
-        beepBtn.addEventListener("click", () => playBeep(220 + Number(slider.value) * 6.6));
-      }
-
-      const copyBtn = document.getElementById("btn-copy");
-      if (copyBtn) {
-        copyBtn.addEventListener("click", async () => {
-          try {
-            await navigator.clipboard.writeText(level.code);
-            copyBtn.textContent = "Copiato!";
-          } catch {
-            copyBtn.textContent = "Seleziona e copia";
-          }
-        });
-      }
-
-      const checkBlank = document.getElementById("btn-check-blank");
-      if (checkBlank) {
-        checkBlank.addEventListener("click", () => {
-          const val = document.getElementById("blank-input").value.trim().toLowerCase();
-          const ok = level.accepted.includes(val);
-          document.getElementById("blank-feedback").innerHTML = ok
-            ? `<div class="notice ok">Perfetto! Codice valido per questo Boss.</div>`
-            : `<div class="notice">Non ancora: controlla il suggerimento (${level.blankPlaceholder}).</div>`;
-        });
-      }
-
-      const completeBtn = document.getElementById("btn-complete");
-      if (completeBtn) {
-        completeBtn.addEventListener("click", () => {
-          state.done[level.id] = true;
-          saveState();
-          renderMap();
-          renderLevelPanel();
-        });
-      }
-    }
-
-    const dialog = document.getElementById("campo-base-dialog");
-    document.getElementById("btn-campo-base").onclick = () => dialog.showModal();
-    document.getElementById("close-campo-base").onclick = () => dialog.close();
-    document.getElementById("btn-print").onclick = () => window.print();
-    document.getElementById("btn-reset").onclick = () => {
-      state = { done: {}, activeId: "led-1", tab: "predict" };
-      saveState();
-      renderMap();
-      renderLevelPanel();
-    };
-
-    renderCheatSheet();
-    renderMap();
-    renderLevelPanel();
-  </script>
+  <script src="./levels.js" defer></script>
+  <script src="./app.js" defer></script>
 </body>
 </html>
