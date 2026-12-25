@@ -19,14 +19,21 @@ function renderBreadboardAnimation(anim) {
 
   return `
     <div class="anim-box">
-      <div class="bb-overlay-wrap" role="group" aria-label="Breadboard interattiva">
-        <img src="${imgSrc}" alt="Breadboard completa" />
-        <button type="button" class="bb-zone-btn rail-minus bb-rail-top-minus" data-zone="rail-minus" aria-label="Binario - superiore (GND)"></button>
-        <button type="button" class="bb-zone-btn rail-plus bb-rail-top-plus" data-zone="rail-plus" aria-label="Binario + superiore (5V)"></button>
-        ${topCols}
-        ${botCols}
-        <button type="button" class="bb-zone-btn rail-minus bb-rail-bot-minus" data-zone="rail-minus" aria-label="Binario - inferiore (GND)"></button>
-        <button type="button" class="bb-zone-btn rail-plus bb-rail-bot-plus" data-zone="rail-plus" aria-label="Binario + inferiore (5V)"></button>
+      <div class="bb-arduino-layout">
+        <div class="bb-overlay-wrap" role="group" aria-label="Breadboard interattiva">
+          <img src="${imgSrc}" alt="Breadboard completa" />
+          <button type="button" class="bb-zone-btn rail-minus bb-rail-top-minus" data-zone="rail-minus" aria-label="Binario - superiore (GND)"></button>
+          <button type="button" class="bb-zone-btn rail-plus bb-rail-top-plus" data-zone="rail-plus" aria-label="Binario + superiore (5V)"></button>
+          ${topCols}
+          ${botCols}
+          <button type="button" class="bb-zone-btn rail-minus bb-rail-bot-minus" data-zone="rail-minus" aria-label="Binario - inferiore (GND)"></button>
+          <button type="button" class="bb-zone-btn rail-plus bb-rail-bot-plus" data-zone="rail-plus" aria-label="Binario + inferiore (5V)"></button>
+        </div>
+        <div class="arduino-overlay-wrap" role="group" aria-label="Arduino Uno con pin 5V e GND evidenziati">
+          <img src="./assets/Arduino.png" alt="Arduino Uno R3" />
+          <span class="arduino-pin-marker arduino-pin-5v" data-pin="5v" aria-label="Pin 5V"></span>
+          <span class="arduino-pin-marker arduino-pin-gnd" data-pin="gnd" aria-label="Pin GND"></span>
+        </div>
       </div>
       <div id="bb-readout" class="anim-one-line">
         ${anim.caption || "Tocca una zona sulla breadboard per illuminare i pin collegati."}
@@ -50,10 +57,13 @@ function bindBreadboardAnimation(container, level) {
       clearActive();
       const zoneKey = btn.dataset.zone;
       const col = btn.dataset.col;
+      container.querySelectorAll(".arduino-pin-marker").forEach(marker => marker.classList.remove("active"));
 
       if (zoneKey === "rail-plus" || zoneKey === "rail-minus") {
         container.querySelectorAll(`.bb-zone-btn[data-zone="${zoneKey}"]`)
           .forEach(el => el.classList.add("active"));
+        const pin = zoneKey === "rail-plus" ? "5v" : "gnd";
+        container.querySelector(`.arduino-pin-marker[data-pin="${pin}"]`)?.classList.add("active");
         const z = zones[zoneKey];
         if (readout && z) readout.textContent = `${z.label}: ${z.oneLine}`;
       } else if (col) {
@@ -62,6 +72,15 @@ function bindBreadboardAnimation(container, level) {
         const z = zones[zoneKey];
         if (readout && z) readout.textContent = `${z.label} · Colonna ${col}: ${z.oneLine}`;
       }
+    });
+
+    btn.addEventListener("mouseenter", () => {
+      const pin = btn.dataset.zone === "rail-plus" ? "5v" : btn.dataset.zone === "rail-minus" ? "gnd" : null;
+      if (pin) container.querySelector(`.arduino-pin-marker[data-pin="${pin}"]`)?.classList.add("highlighted");
+    });
+
+    btn.addEventListener("mouseleave", () => {
+      container.querySelectorAll(".arduino-pin-marker").forEach(marker => marker.classList.remove("highlighted"));
     });
   });
 }

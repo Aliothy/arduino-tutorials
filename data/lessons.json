@@ -62,11 +62,11 @@
                 },
                 {
                   "key": "breadboard",
-                  "oneLine": "La lavagna con fori per collegare senza saldare."
+                  "oneLine": "La lavagna con fori dove collegare tutti i componenti."
                 },
                 {
                   "key": "led",
-                  "oneLine": "Una piccola lampadina a senso unico."
+                  "oneLine": "Una piccola lampadina che funziona solo in un senso."
                 },
                 {
                   "key": "resistor",
@@ -74,11 +74,11 @@
                 },
                 {
                   "key": "potentiometer",
-                  "oneLine": "Una manopola che cambia il valore quando la giri."
+                  "oneLine": "Una manopola che cambia valore quando la giri."
                 },
                 {
                   "key": "speaker",
-                  "oneLine": "Un altoparlante che trasforma le onde in note."
+                  "oneLine": "Un altoparlante che trasforma l'elettricità in note."
                 },
                 {
                   "key": "mosfet",
@@ -274,7 +274,7 @@
             "title": "Monta 5V, GND e le resistenze passo passo (senza cortocircuiti)",
             "instruction": "Segui i numeri da 0 a 3 nell'animazione qui sotto. Usa i bottoni Precedente/Successivo o Avvia animazione per vedere dove vanno i cavetti e le resistenze sulla breadboard.",
             "animation": {
-              "type": "step-carousel",
+              "type": "real-circuit-workspace",
               "baseImage": "./assets/Breadboard.png",
               "caption": "Regola d'oro: prima monti i pezzi a USB staccata, poi controlli che 5V e GND non si tocchino mai.",
               "steps": [
@@ -350,7 +350,7 @@
             "title": "Collega il LED con la resistenza e il verso giusto",
             "instruction": "Il LED è come un tornello a senso unico: passa solo da un lato. Segui i passi 0–3 e prova anche il bottone Gira LED.",
             "animation": {
-              "type": "step-carousel",
+              "type": "real-circuit-workspace",
               "baseImage": "./assets/Breadboard.png",
               "caption": "Gamba lunga (+) verso la corrente che arriva, gamba corta (-) verso la resistenza e GND.",
               "interactiveFlip": true,
@@ -422,7 +422,7 @@
             "title": "Due resistenze sulla breadboard: fila indiana o corsie affiancate?",
             "instruction": "Usa i passi 0–3 e cambia modalità (Serie / Parallelo) per capire come cambiano le strade della corrente e la luce del LED.",
             "animation": {
-              "type": "step-carousel",
+              "type": "real-circuit-workspace",
               "baseImage": "./assets/Breadboard.png",
               "caption": "In serie (fila indiana) la luce è più debole; in parallelo (corsie affiancate) passano più strade e il LED brilla di più.",
               "interactiveLanes": true,
@@ -494,7 +494,7 @@
             "title": "Monta 3 LED con resistenze e GND comune, poi carica il codice",
             "instruction": "Segui i passi 0–3 a USB staccata, fai partire la simulazione del semaforo e poi spedisci il codice con Arduino IDE.",
             "animation": {
-              "type": "step-carousel",
+              "type": "real-circuit-workspace",
               "baseImage": "./assets/Breadboard.png",
               "caption": "Tutti e 3 i LED condividono la stessa strada GND (-), ma ognuno ha la sua resistenza e il suo pin (8, 9, 10).",
               "interactiveTraffic": true,

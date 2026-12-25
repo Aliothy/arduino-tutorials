@@ -182,6 +182,38 @@ function renderActivityAnimation(level) {
   const anim = level.activity?.animation;
   if (!anim) return "";
 
+  if (anim.type === "real-circuit-workspace" && typeof renderRealCircuitWorkspace === "function") {
+    const steps = anim.steps || [];
+    const first = steps[0] || { n: 0, title: "", detail: "", badge: "" };
+    return `
+      <div class="anim-box step-carousel real-circuit-carousel" data-step-idx="0">
+        <div class="step-pills">
+          ${steps.map((s, i) => `
+            <button type="button" class="step-pill-btn ${i === 0 ? "active" : ""}" data-step-go="${i}">
+              ${s.n}. ${s.badge || s.title}
+            </button>
+          `).join("")}
+        </div>
+        <div class="step-stage-grid">
+          <div class="step-photo-card real-circuit-card">
+            <div id="step-schema-wrap">${renderRealCircuitWorkspace(anim)}</div>
+            <div class="step-zone-pill" id="step-badge">Passo ${first.n} · ${first.badge || ""}</div>
+          </div>
+          <div class="step-photo-card">
+            <strong id="step-title">${first.title}</strong>
+            <p id="step-detail" style="margin:0;">${first.detail}</p>
+            <div class="step-controls">
+              <button type="button" id="btn-step-prev">← Indietro</button>
+              <button type="button" id="btn-step-next" style="background:var(--sky);">Avanti →</button>
+              <button type="button" id="btn-step-play" style="background:var(--yellow);">▶ Riproduci passi</button>
+            </div>
+          </div>
+        </div>
+        <div id="step-mode-note" class="anim-one-line">${anim.caption || ""}</div>
+      </div>
+    `;
+  }
+
   if (anim.type === "step-carousel") {
     const steps = anim.steps || [];
     const first = steps[0] || { n: 0, title: "", detail: "", img: anim.baseImage || "./assets/Breadboard.png", badge: "" };
@@ -388,7 +420,7 @@ function renderActivityPage(levelId) {
   `;
 
   const carouselEl = body.querySelector(".step-carousel");
-  if (carouselEl && level.activity?.animation?.type === "step-carousel") {
+  if (carouselEl && ["step-carousel", "real-circuit-workspace"].includes(level.activity?.animation?.type)) {
     const anim = level.activity.animation;
     const steps = anim.steps || [];
     let idx = 0;
@@ -400,6 +432,10 @@ function renderActivityPage(levelId) {
 
     const redrawSchema = (st) => {
       const wrap = carouselEl.querySelector("#step-schema-wrap");
+      if (anim.type === "real-circuit-workspace") {
+        if (typeof redrawRealCircuitWorkspace === "function") redrawRealCircuitWorkspace(wrap, anim, st);
+        return;
+      }
       if (wrap && typeof renderTinkercadSchema === "function") {
         wrap.innerHTML = renderTinkercadSchema(anim.schemaType || "power-resistor", st.n || 0, {
           parallel,
@@ -421,6 +457,10 @@ function renderActivityPage(levelId) {
       if (titleEl) titleEl.textContent = st.title;
       if (detailEl) detailEl.textContent = st.detail;
     };
+
+    if (anim.type === "real-circuit-workspace") {
+      redrawSchema(steps[0] || {});
+    }
 
     carouselEl.querySelectorAll("[data-step-go]").forEach(btn => {
       btn.addEventListener("click", () => {
