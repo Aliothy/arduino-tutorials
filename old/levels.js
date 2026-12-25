@@ -11,17 +11,43 @@ const LAB_WORLDS = [
     levels: [
       {
         id: "m0-1",
-        title: "Livello 1 · Mappa dell'Arduino R3",
+        lessonRef: "L0-1",
+        durationMinutes: 10,
+        badgeLabel: "Esploratore di Base",
+        title: "Livello 1 · La cassetta degli attrezzi",
         mode: "guided",
-        text: "Conosciamo le zone importanti della scheda: USB (porta dati e corrente), 5V e GND (energia), pin digitali 0-13, pin con ondina ~ (PWM, finti analogici per luminosità/velocità) e A0-A5 (ingressi analogici per manopole).",
-        diagram: "USB + [5V / GND] + [0..13 con ~ su 3,5,6,9,10,11] + [A0..A5]",
+        concept: "Ogni pezzo ha un ruolo preciso, come in una squadra.",
+        goldenRule: "Maneggia i pin con calma senza piegarli a caso.",
+        steps: [
+          "Apri la scatola e raggruppa i pezzi simili.",
+          "Metti Arduino e breadboard davanti a te."
+        ],
+        expectedResult: "Sai indicare almeno 5 componenti e dire a cosa servono.",
+        challenge: "Trova qual è il pezzo più piccolo e quale quello più rumoroso.",
+        troubleshooting: [
+          {
+            issue: "Non riconosco le resistenze",
+            fix: "Hanno le strisce colorate e due piedini uguali."
+          }
+        ],
+        text: "Ogni pezzo ha un ruolo preciso, come in una squadra. Apri la scatola, raggruppa i pezzi simili e metti Arduino e breadboard davanti a te.",
+        diagram: "Kit: Arduino R3 · Breadboard · LED · 1kΩ · Manopola · Speaker · MOSFET · Motore DC · Cavi",
         code: null,
         check: {
-          q: "A cosa serve il simbolo ~ accanto ai pin come 3, 5, 6, 9, 10 e 11?",
-          options: ["Indica i pin PWM (ottimi per sfumare luci e velocità)", "Indica che il pin è rotto", "Serve solo per il Wi-Fi"],
+          q: "Come riconosci al volo una resistenza nella scatola?",
+          options: [
+            "Ha le strisce colorate e due piedini uguali",
+            "Ha 3 piedini e una manopola che gira",
+            "Ha una porta USB integrata"
+          ],
           answer: 0
         },
-        extras: []
+        extras: [
+          {
+            q: "Sfida rapida: qual è il pezzo più piccolo e quale quello più rumoroso?",
+            a: "I più piccoli/leggeri da confondere sono resistenze e LED; il più rumoroso (quando pilotato) è lo speaker passivo o il motore DC."
+          }
+        ]
       },
       {
         id: "m0-2",
