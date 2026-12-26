@@ -27,14 +27,23 @@ function realCircuitWires(schemaType, step) {
     return power;
   }
   if (schemaType === "led-polarity") {
-    return step >= 2
-      ? [...power, wire("M 520 105 C 610 105 610 260 690 260", "#ef4444", ""), wire("M 690 260 C 760 260 760 145 520 145", "#2563eb", "")]
+    return step >= 3
+      ? [...power, wire("M 562 145 C 556 145 556 320 636 320", "#ef4444", ""), wire("M 773 360 790 320", "#2563eb", "")]
       : power;
   }
   if (schemaType === "resistor-lanes") {
+    const completedLedCircuit = [...power,
+      wire("M 562 145 C 556 145 556 320 636 320", "#ef4444", ""),
+      wire("M 773 360 790 320", "#2563eb", "")
+    ];
+    if (step <= 0) return completedLedCircuit;
+    if (step == 1) return [...power,
+      wire("M 562 145 C 556 145 556 320 636 320", "#ef4444", ""),
+      wire("M 903 360 917 320", "#2563eb", "")
+    ];
     return [...power,
-      wire("M 520 105 C 590 105 590 245 680 245", "#ef4444", ""),
-      wire("M 680 245 C 760 245 760 145 520 145", "#2563eb", "")
+      wire("M 562 145 C 556 145 556 320 636 320", "#ef4444", ""),
+      wire("M 773 360 790 320", "#2563eb", "")
     ];
   }
   if (schemaType === "traffic-light") {
@@ -65,11 +74,26 @@ function redrawRealCircuitWorkspace(workspace, anim, step) {
   if (!parts) return;
   const schema = anim.schemaType || root.dataset.schema;
   let html = "";
-  if (n >= 2 && ["led-polarity", "resistor-lanes"].includes(schema)) {
+  if (n >= 2 && schema === "led-polarity") {
     html += `<img class="real-board-part real-resistor" src="./assets/Resistor.png" alt="Resistenza" />`;
   }
-  if (schema === "led-polarity" && n >= 1) {
+  if (schema === "resistor-lanes" && n === 0) {
+    html += `<img class="real-board-part real-resistor" src="./assets/Resistor.png" alt="Resistenza" />`;
     html += `<img class="real-board-part real-led" src="./assets/LED.png" alt="LED" />`;
+    html += `<span class="real-led-glow" aria-hidden="true"></span>`;
+  }
+  if (schema === "resistor-lanes" && n >= 1) {
+    html += `<img class="real-board-part real-resistor real-resistor-a real-lanes-${n}" src="./assets/Resistor.png" alt="Resistenza 1" />`;
+    html += `<img class="real-board-part real-resistor real-resistor-b real-lanes-${n}" src="./assets/Resistor.png" alt="Resistenza 2" />`;
+    html += `<img class="real-board-part real-led" src="./assets/LED.png" alt="LED" />`;
+    html += `<span class="real-led-glow real-led-glow-${n === 1 ? "low" : "high"}" aria-hidden="true"></span>`;
+  }
+  if (schema === "led-polarity" && n >= 1) {
+    const flippedClass = n === 4 ? " real-led-flipped" : "";
+    html += `<img class="real-board-part real-led${flippedClass}" src="./assets/LED.png" alt="LED${n === 4 ? " invertito" : ""}" />`;
+    if (n === 3) {
+      html += `<span class="real-led-glow" aria-hidden="true"></span>`;
+    }
   }
   if (schema === "traffic-light" && n >= 1) {
     html += `

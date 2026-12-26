@@ -358,7 +358,7 @@
                 {
                   "n": 0,
                   "title": "USB staccata e pronti",
-                  "detail": "Controlla che la breadboard abbia già 5V su + e GND su - senza fili incrociati.",
+                  "detail": "Con la scheda Arduino scollegata dal computer, usa un cavetto per collegare il foro da 5V nell'Arduino con uno dei fori sulla breadboard nella riga con il +. Usa un altro cavetto per collegare il foro da GND con uno dei fori sulla breadboard nella riga con il -. Assicurati che non ci siano fili incrociati.",
                   "zone": "none",
                   "badge": "Passo 0",
                   "img": "./assets/LED.png"
@@ -366,25 +366,33 @@
                 {
                   "n": 1,
                   "title": "Infila la gamba lunga (+) nel centro",
-                  "detail": "Metti la gamba più lunga del LED in una colonna centrale (es. riga f) collegata tramite cavetto al + o al pin di comando.",
+                  "detail": "Inserisci la gamba più lunga del LED in uno dei fori all'interno della breadboard (es. 11-c) mentre posiziona la gamba corta in un foro su una riga diversa (es. 13-e). Mi raccomando: non posizionare le due gambe nella stessa colonna (es. entrambe nella colonna 11) altrimenti il LED non si accende.",
                   "zone": "center-top",
                   "badge": "Gamba +",
                   "img": "./assets/LED.png"
                 },
                 {
                   "n": 2,
-                  "title": "Metti la resistenza sulla gamba corta (-)",
-                  "detail": "Collega la gamba corta del LED alla resistenza da 1kΩ su una colonna vicina: la resistenza fa da freno per non bruciare il LED.",
+                  "title": "Collega la resistenza alla gamba corta (-)",
+                  "detail": "Adesso è il momento di collegare la resistenza da 1kΩ alla gamba corta del LED. Per farlo, inserisci uno dei due capi della resistenza nella stessa colonna della gamba corta del LED (es. 13-d): la resistenza fa da freno per non bruciare il LED. Collega l'altro capo della resistenza in un foro in un'altra colonna (es. 21-d). Mi raccomando: non posizionare il secondo capo della resistenza nella stessa colonna della gamba lunga del LED (es. 11-d) altrimenti il LED non si accende.",
                   "zone": "center-bottom",
                   "badge": "Freno 1kΩ",
                   "img": "./assets/Resistor.png"
                 },
                 {
                   "n": 3,
-                  "title": "Chiudi il giro verso GND (-)",
-                  "detail": "Con un cavetto porta l'altro capo della resistenza sulla fila - (GND). Se il LED non si accende, stacca l'USB e giralo!",
+                  "title": "Chiudi il circuito",
+                  "detail": "Con un cavetto collega l'altro capo della resistenza con la fila - (GND), per farlo usa uno dei fori nella stessa colonna della resistenza (es. 21-a). Adesso prendi un altro cavetto e collega la gamba lunga del LED con la fila + (5V), per farlo usa uno dei fori nella stessa colonna della gamba lunga del LED (es. 11-a). Controlla che tutti i collegamenti siano simili allo schema e che tutti i componenti non si tocchino tra loro. Adesso puoi collegare l'Arduino al computer con il cavo USB e vedere il LED accendersi.",
                   "zone": "rail-minus",
-                  "badge": "Ritorno GND",
+                  "badge": "Completa",
+                  "img": "./assets/Breadboard.png"
+                },
+                {
+                  "n": 4,
+                  "title": "Inverti il circuito",
+                  "detail": "Adesso stacca di nuovo il cavo USB e inverti il senso del LED. Inserisci la gamba lunga del LED nel foro dove prima c'era la gamba corta (es. 11-e) e la gamba corta nel foro dove prima c'era la gamba lunga (es. 13-c). Controlla che tutti i collegamenti siano simili allo schema e che tutti i componenti non si tocchino tra loro. Adessocollega di nuovo l'Arduino al computer con il cavo USB e guarda cosa succede: il LED non si accende più perché il senso della corrente è sbagliato.",
+                  "zone": "rail-minus",
+                  "badge": "Inverti",
                   "img": "./assets/Breadboard.png"
                 }
               ],
@@ -420,7 +428,7 @@
           ],
           "activity": {
             "title": "Due resistenze sulla breadboard: fila indiana o corsie affiancate?",
-            "instruction": "Usa i passi 0–3 e cambia modalità (Serie / Parallelo) per capire come cambiano le strade della corrente e la luce del LED.",
+            "instruction": "Inizia dal circuito completo della Lezione 2, poi confronta due resistenze in serie e in parallelo.",
             "animation": {
               "type": "real-circuit-workspace",
               "baseImage": "./assets/Breadboard.png",
@@ -429,35 +437,27 @@
               "steps": [
                 {
                   "n": 0,
-                  "title": "USB staccata e 2 resistenze pronte",
-                  "detail": "Prendi due resistenze da 1kΩ e qualche cavetto corto. Ricorda: mai toccare + e - direttamente.",
+                  "title": "Punto di partenza: circuito completo Lezione 2",
+                  "detail": "Parti dal circuito finale dello step 3 della Lezione 2: LED, resistenza e collegamenti verso 5V e GND già pronti.",
                   "zone": "none",
-                  "badge": "2x 1kΩ",
-                  "img": "./assets/Resistor.png"
+                  "badge": "Circuito completo",
+                  "img": "./assets/Breadboard.png"
                 },
                 {
                   "n": 1,
-                  "title": "Modalità SERIE (fila indiana)",
-                  "detail": "Metti la prima resistenza tra due colonne, usa un cavetto per unire la fine della prima all'inizio della seconda, poi vai al LED.",
+                  "title": "Resistenze in serie",
+                  "detail": "A questo punto scollega la scheda Arduino e prendi una nuova resistenza. Inserisci un capo della seconda resistenza in un foro nella stessa colonna della fine della prima resistenza (es. 21c) e l'altro capo in un foro in una colonna più a destra (es. 29c). Stacca il cavetto che collegava il GND (il -) all'estremità della prima resistenza e collega il GND all'estremità della seconda resistenza. Controlla che tutti i collegamenti siano simili allo schema e che tutti i componenti non si tocchino tra loro. Ricollega la scheda Arduino al computer: la corrente passa prima nella prima e poi nella seconda quindi la lampadina ha meno corrente per sè e la luce è più debole.",
                   "zone": "center-top",
-                  "badge": "1 strada",
+                  "badge": "Serie",
                   "img": "./assets/Breadboard.png"
                 },
                 {
                   "n": 2,
-                  "title": "Modalità PARALLELO (corsie affiancate)",
-                  "detail": "Metti le due resistenze fianco a fianco tra le stesse due strisce: la corrente si divide su due corsie.",
+                  "title": "Resistenze in parallelo",
+                  "detail": "A questo punto scollega la scheda Arduino e rimuovi la seconda resistenza. Inserisci entrambi i capi della seconda resistenza nelle stesse colonne della prima resistenza (es. 13b e 21b), chiudi il circuito collegando il GND con l'estremità libera delle resistenze (es. 21c). Controlla che tutti i collegamenti siano simili allo schema e che tutti i componenti non si tocchino tra loro. Ricollega la scheda Arduino al computer: la corrente può usare due corsie e il LED brilla di più.",
                   "zone": "center-bottom",
-                  "badge": "2 corsie",
+                  "badge": "Parallelo",
                   "img": "./assets/Breadboard.png"
-                },
-                {
-                  "n": 3,
-                  "title": "Controlla GND e confronta la luce",
-                  "detail": "Collega l'uscita al binario - (GND) con un cavetto. Confronta: in parallelo il LED è più luminoso.",
-                  "zone": "rail-minus",
-                  "badge": "Confronto",
-                  "img": "./assets/LED.png"
                 }
               ],
               "schemaType": "resistor-lanes"

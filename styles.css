@@ -423,8 +423,58 @@ button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--border); }
 
 /* Real-circuit board overlay positions (percent of the breadboard image/card).
    Edit these for component placement in M1. */
-.real-resistor { left: 68%; top: 48%; }
-.real-led { left: 58%; top: 58%; }
+.real-resistor { left: 54%; top: 58.5%; }
+.real-resistor-a { left: 54%; top: 62%; }
+.real-resistor-b { left: 74%; top: 62%; }
+.real-resistor-a.real-lanes-1 { left: 54%; top: 58.5%; }
+.real-resistor-b.real-lanes-1 { left: 73.3%; top: 61.7%; }
+.real-resistor-a.real-lanes-2 { left: 54%; top: 58.5%; }
+.real-resistor-b.real-lanes-2 { left: 54%; top: 65%; }
+.real-led { left: 41.3%; top: 28%; }
+
+.real-led.real-led-flipped {
+  transform: translate(-50%, -50%) scaleX(-1);
+}
+
+.real-led-glow {
+  position: absolute;
+  left: 41.3%;
+  top: 24%;
+  width: 3.2%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: rgba(255, 40, 40, 0.72);
+  box-shadow:
+    0 0 8px 5px rgba(255, 60, 60, 0.88),
+    0 0 22px 10px rgba(255, 30, 30, 0.48);
+  pointer-events: none;
+  z-index: 6;
+  animation: real-led-pulse 1.2s ease-in-out infinite alternate;
+}
+
+.real-led-glow-low {
+  width: 2.1%;
+  opacity: 0.72;
+  background: rgba(255, 40, 40, 0.48);
+  box-shadow:
+    0 0 5px 3px rgba(255, 60, 60, 0.48),
+    0 0 12px 5px rgba(255, 30, 30, 0.25);
+}
+
+.real-led-glow-high {
+  width: 4.2%;
+  background: rgba(255, 30, 30, 0.9);
+  box-shadow:
+    0 0 10px 7px rgba(255, 60, 60, 0.95),
+    0 0 28px 14px rgba(255, 30, 30, 0.62);
+}
+
+@keyframes real-led-pulse {
+  from { opacity: 0.72; transform: translate(-50%, -50%) scale(0.88); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1.08); }
+}
+
 .real-led-green { left: 48%; top: 58%; }
 .real-led-yellow { left: 58%; top: 58%; }
 .real-led-red { left: 68%; top: 58%; }
@@ -481,11 +531,11 @@ button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--border); }
 }
 
 .step-photo-card .real-board-part.real-resistor {
-  width: 10%;
+  width: 20%;
 }
 
 .step-photo-card .real-board-part.real-led {
-  width: 5.5%;
+  width: 60%;
 }
 
 .step-photo-card .real-dropped-component[data-component="resistor"] {
